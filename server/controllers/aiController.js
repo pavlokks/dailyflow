@@ -1,11 +1,13 @@
 import {
   generateAssistantReplyWithAI,
   generateDailySummaryWithAI,
+  generateScheduleExplanationWithAI,
   generateNextActionWithAI,
   generateTasksWithAI,
 } from '../services/aiService.js';
 import Event from '../models/Event.js';
 import Task from '../models/Task.js';
+import Schedule from '../models/Schedule.js';
 
 const fetchWeatherSnapshot = async (user) => {
   const city = user?.city?.trim();
@@ -151,6 +153,69 @@ export const generateDailySummary = async (req, res) => {
   console.log('[AI] POST /api/ai/daily-summary завершено');
 
   return res.json(summary);
+};
+
+// Explanations are generated only from a saved deterministic schedule. The AI
+// endpoint cannot create, move, or reprioritize schedule entries.
+export const explainSchedule = async (req, res) => {
+  const { date } = req.body || {};
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ message: 'Date must use YYYY-MM-DD format.' });
+  }
+  const parsedDate = new Date(`${date}T00:00:00.000Z`);
+  if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+    return res.status(400).json({ message: 'Date must be a valid calendar date.' });
+  }
+
+  const saved = await Schedule.findOne({ user: req.user._id, dateKey: date }).lean();
+  if (!saved) return res.status(404).json({ message: 'Generate a schedule for this date first.' });
+  const taskIds = (saved.entries || []).map((entry) => entry.taskId).filter(Boolean);
+  const tasks = await Task.find({ user: req.user._id, _id: { $in: taskIds } })
+    .select('title priority importance deadline estimatedDurationMinutes')
+    .lean();
+  const taskById = new Map(tasks.map((task) => [String(task._id), task]));
+  const now = new Date();
+  const isOnScheduleDate = (value) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+      timeZone: saved.timeZone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date(value)).map(({ type, value: part }) => [type, part]));
+    return `${parts.year}-${parts.month}-${parts.day}` === date;
+  };
+  const scheduled = [];
+  const unscheduled = [];
+  for (const entry of saved.entries || []) {
+    const task = taskById.get(String(entry.taskId)) || {};
+    const deadline = entry.deadline || task.deadline || null;
+    const item = {
+      taskId: String(entry.taskId || ''),
+      title: entry.title || task.title || 'Task',
+      priority: task.priority || 'medium',
+      importance: task.importance || 3,
+      deadline,
+      durationMinutes: entry.durationMinutes ?? task.estimatedDurationMinutes ?? null,
+      rating: entry.rating ?? 0,
+      scoreComponents: entry.scoreComponents || {},
+    };
+    if (entry.status === 'unscheduled') {
+      unscheduled.push({ ...item, reason: entry.reason || 'insufficient_time' });
+    } else if (['planned', 'in_progress', 'completed'].includes(entry.status) && entry.plannedStart && entry.plannedEnd) {
+      scheduled.push({ ...item, start: entry.actualStart || entry.plannedStart, end: entry.actualEnd || entry.plannedEnd, status: entry.status });
+    }
+  }
+  scheduled.sort((first, second) => new Date(first.start) - new Date(second.start));
+  const deadlineRisks = [
+    ...scheduled.filter((item) => item.status !== 'completed' && item.deadline && new Date(item.end) > new Date(item.deadline))
+      .map((item) => ({ taskId: item.taskId, title: item.title, kind: 'planned_after_deadline', deadline: item.deadline })),
+    ...unscheduled.filter((item) => item.deadline && new Date(item.deadline) < now)
+      .map((item) => ({ taskId: item.taskId, title: item.title, kind: 'already_overdue', deadline: item.deadline })),
+    ...unscheduled.filter((item) => item.deadline && new Date(item.deadline) >= now && isOnScheduleDate(item.deadline))
+      .map((item) => ({ taskId: item.taskId, title: item.title, kind: 'due_today_unscheduled', deadline: item.deadline })),
+  ];
+  const explanation = await generateScheduleExplanationWithAI({
+    date, timeZone: saved.timeZone, scheduled, unscheduled, deadlineRisks,
+    fixedEvents: (saved.fixedEvents || []).map((event) => ({ title: event.title, start: event.start, end: event.end })),
+  });
+  return res.json(explanation);
 };
 
 export const generateNextAction = async (req, res) => {

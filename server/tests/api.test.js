@@ -82,6 +82,15 @@ test('API isolates task/event data by authenticated user and supplies legacy eve
     assert.equal(schedulePayload.fixedEvents.some((item) => item._id === String(foreignEvent._id)), false);
     assert.equal(schedulePayload.fixedEvents.find((item) => item._id === String(legacyEventId)).durationMinutes, 60);
 
+    const explanationResponse = await request('/api/ai/explain-schedule', {
+      method: 'POST', body: JSON.stringify({ date: `${dateParts.year}-${dateParts.month}-${dateParts.day}` }),
+    });
+    const explanationPayload = await explanationResponse.json();
+    assert.equal(explanationResponse.status, 200);
+    assert.equal(typeof explanationPayload.summary, 'string');
+    assert.equal(Array.isArray(explanationPayload.recommendations), true);
+    assert.equal(JSON.stringify(explanationPayload).includes('Private task'), false);
+
     const taskUpdate = await request(`/api/tasks/${foreignTask._id}`, { method: 'PUT', body: JSON.stringify({ title: 'Stolen' }) });
     const taskDelete = await request(`/api/tasks/${foreignTask._id}`, { method: 'DELETE' });
     const eventUpdate = await request(`/api/events/${foreignEvent._id}`, { method: 'PUT', body: JSON.stringify({ title: 'Stolen' }) });

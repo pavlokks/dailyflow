@@ -379,6 +379,94 @@ const sanitizeNextAction = (recommendation, context) => {
   };
 };
 
+export const buildScheduleExplanationFallback = (context = {}) => {
+  const scheduled = [...(context.scheduled || [])].sort((a, b) => new Date(a.start) - new Date(b.start));
+  const unscheduled = context.unscheduled || [];
+  const firstTasks = scheduled.filter((task) => task.status !== 'completed').slice(0, 3);
+  const taskExplanations = scheduled.map((task) => {
+    const factors = [];
+    if (task.priority === 'high') factors.push('has high user priority');
+    if (Number(task.importance) >= 4) factors.push('has high importance');
+    if (task.scoreComponents?.D_i >= 0.7 || (task.deadline && new Date(task.deadline) <= new Date(task.end))) factors.push('its approaching deadline increased its urgency');
+    const explanation = factors.length
+      ? `"${task.title}" was scheduled with a rating that reflects it ${factors.join(' and ')}.`
+      : `"${task.title}" was placed in available time according to its calculated rating and duration.`;
+    return { taskId: task.taskId, explanation };
+  });
+  const deadlineRisks = (context.deadlineRisks || []).map((risk) => ({
+    taskId: risk.taskId,
+    message: risk.kind === 'already_overdue'
+      ? `${risk.title} is already past its deadline.`
+      : risk.kind === 'planned_after_deadline'
+        ? `${risk.title} is currently planned to finish after its deadline.`
+        : `${risk.title} is due today but is not scheduled.`,
+  }));
+  const reasonText = {
+    insufficient_time: 'there was not enough free time',
+    deadline_conflict: 'it could not fit fully before its deadline',
+    outside_working_hours: 'it did not fit within working hours',
+    preferred_window_conflict: 'its preferred time window was unavailable',
+  };
+  return {
+    source: 'fallback',
+    summary: scheduled.length
+      ? `The saved schedule contains ${scheduled.length} scheduled task(s) and ${unscheduled.length} unscheduled task(s).`
+      : `No tasks are scheduled for ${context.date || 'this day'}.`,
+    taskExplanations,
+    unscheduledExplanations: unscheduled.map((task) => ({
+      taskId: task.taskId,
+      explanation: `${task.title} was not scheduled because ${reasonText[task.reason] || 'no suitable free interval was available'}.`,
+    })),
+    deadlineRisks,
+    recommendations: firstTasks.length
+      ? firstTasks.map((task) => ({ taskId: task.taskId, text: `Start with "${task.title}" according to the saved schedule order.` }))
+      : [{ taskId: null, text: 'Review unscheduled tasks and adjust availability or deadlines if needed.' }],
+  };
+};
+
+const sanitizeScheduleExplanation = (value, context) => {
+  const fallback = buildScheduleExplanationFallback(context);
+  if (!value || typeof value.summary !== 'string') return fallback;
+  const scheduledIds = new Set((context.scheduled || []).map((task) => String(task.taskId)));
+  const unscheduledIds = new Set((context.unscheduled || []).map((task) => String(task.taskId)));
+  const cleanItems = (items, allowedIds, fallbackItems) => Array.isArray(items)
+    ? items.filter((item) => allowedIds.has(String(item.taskId)) && typeof item.explanation === 'string')
+      .slice(0, 30).map((item) => ({ taskId: String(item.taskId), explanation: item.explanation.trim() }))
+    : fallbackItems;
+  const recommendedOrder = (context.scheduled || []).filter((task) => task.status !== 'completed').slice(0, 3);
+  const allowedRecommendationIds = new Set(recommendedOrder.map((task) => String(task.taskId)));
+  const recommendationById = new Map((Array.isArray(value.recommendations) ? value.recommendations : [])
+    .filter((item) => allowedRecommendationIds.has(String(item?.taskId)) && typeof item?.text === 'string' && item.text.trim())
+    .map((item) => [String(item.taskId), item.text.trim()]));
+  const recommendations = recommendedOrder.map((task) => ({
+    taskId: String(task.taskId),
+    text: recommendationById.get(String(task.taskId)) || fallback.recommendations.find((item) => item.taskId === String(task.taskId))?.text,
+  }));
+  return {
+    source: 'ai',
+    summary: value.summary.trim(),
+    taskExplanations: cleanItems(value.taskExplanations, scheduledIds, fallback.taskExplanations),
+    unscheduledExplanations: cleanItems(value.unscheduledExplanations, unscheduledIds, fallback.unscheduledExplanations),
+    deadlineRisks: fallback.deadlineRisks,
+    recommendations: recommendations.length ? recommendations : fallback.recommendations,
+  };
+};
+
+export const generateScheduleExplanationWithAI = async (context) => {
+  const operation = 'explain-schedule';
+  try {
+    const prompt = `You explain an already-generated DailyFlow schedule in clear Ukrainian. The schedule below was produced by a deterministic scheduling engine. You must not change, reorder, add, remove, or propose new placements. Explain the given placements, ratings, priority/importance and deadline influence; explain unscheduled reasons; call out only the supplied deadline risks; recommend the already-scheduled tasks in their exact existing order, following the given order. Do not invent facts. Return only JSON with keys summary (string), taskExplanations (array of {taskId, explanation}), unscheduledExplanations (array of {taskId, explanation}), recommendations (array of {taskId, text}); use only the first three not-completed scheduled task IDs and preserve their order.\n${JSON.stringify(context)}`;
+    const text = await generateJson({ operation, prompt });
+    if (!text) return buildScheduleExplanationFallback(context);
+    const parsed = parseJson(text);
+    if (!parsed) return buildScheduleExplanationFallback(context);
+    return sanitizeScheduleExplanation(parsed, context);
+  } catch (error) {
+    warnAI(`${operation}: request failed, using local explanation`, { error: error.message });
+    return buildScheduleExplanationFallback(context);
+  }
+};
+
 export const generateDailySummaryWithAI = async (context) => {
   const operation = 'daily-summary';
 

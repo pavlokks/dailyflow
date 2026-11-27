@@ -27,12 +27,17 @@ const SchedulePage = () => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [explanation, setExplanation] = useState(null);
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [explanationError, setExplanationError] = useState('');
 
   const timeZone = result?.schedule?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
   useEffect(() => {
     let mounted = true;
     setResult(null);
+    setExplanation(null);
+    setExplanationError('');
     setError('');
     api.get(`/schedules/${date}`).then(({ data }) => {
       if (mounted) setResult(data);
@@ -59,14 +64,32 @@ const SchedulePage = () => {
     try {
       setIsLoading(true);
       setError('');
+      setExplanation(null);
+      setExplanationError('');
       const { data } = result
         ? await api.post('/schedules/reschedule', { date, trigger: 'manual' })
         : await api.post('/schedules/generate', { date });
       setResult(data);
+      setExplanation(null);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Не вдалося сформувати розклад.'));
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const explainSchedule = async () => {
+    if (!result || !date) return;
+    setIsExplaining(true);
+    setExplanationError('');
+    try {
+      const { data } = await api.post('/ai/explain-schedule', { date });
+      setExplanation(data);
+    } catch (requestError) {
+      // Explanation is optional: keep the generated schedule visible if AI/API is unavailable.
+      setExplanationError(getApiErrorMessage(requestError, 'Explanation is unavailable right now. Your schedule is still available.'));
+    } finally {
+      setIsExplaining(false);
     }
   };
 
@@ -85,6 +108,7 @@ const SchedulePage = () => {
         actualEnd: actualEnd.toISOString(),
       });
       setResult(data);
+      setExplanation(null);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Не вдалося завершити задачу та оновити розклад.'));
     } finally {
@@ -100,6 +124,7 @@ const SchedulePage = () => {
         date, taskId: item.taskId, trigger: 'task_started', actualStart: new Date().toISOString(),
       });
       setResult(data);
+      setExplanation(null);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Не вдалося розпочати задачу.'));
     } finally {
@@ -131,6 +156,20 @@ const SchedulePage = () => {
                 <span>{result.schedule.unscheduled.length} не заплановано</span>
                 <span>{result.schedule.scheduledMinutes} / {result.schedule.availableMinutes} хв доступного часу</span>
               </div>
+              <section className='schedule-explanation'>
+                <button className='schedule-generate-button' type='button' onClick={explainSchedule} disabled={isExplaining}>
+                  <WandSparkles size={16} /> {isExplaining ? 'Preparing explanation...' : 'Explain schedule'}
+                </button>
+                {explanationError && <p role='status'>{explanationError}</p>}
+                {explanation && <div className='schedule-explanation-content' aria-live='polite'>
+                  <p>{explanation.summary}</p>
+                  {explanation.taskExplanations?.length > 0 && <ul>{explanation.taskExplanations.map((item) => <li key={item.taskId}>{item.explanation}</li>)}</ul>}
+                  {explanation.unscheduledExplanations?.length > 0 && <ul>{explanation.unscheduledExplanations.map((item) => <li key={item.taskId}>{item.explanation}</li>)}</ul>}
+                  {explanation.deadlineRisks?.length > 0 && <div><strong>Deadline risks</strong><ul>{explanation.deadlineRisks.map((item) => <li key={`${item.taskId}-${item.message}`}>{item.message}</li>)}</ul></div>}
+                  {explanation.recommendations?.length > 0 && <div><strong>Recommendations</strong><ul>{explanation.recommendations.map((item) => <li key={item.taskId || item.text}>{item.text}</li>)}</ul></div>}
+                  {explanation.source === 'fallback' && <small>Local explanation (AI unavailable)</small>}
+                </div>}
+              </section>
               {timeline.length === 0 ? <ModuleState>На цей день немає задач або подій.</ModuleState> : (
                 <div className='schedule-timeline' aria-label='Часова шкала дня'>
                   {timeline.map((item) => (

@@ -1,0 +1,1471 @@
+{
+  "metadata": {
+    "seed": 20261102,
+    "date": "2026-11-02",
+    "timeZone": "UTC",
+    "repetitions": 7,
+    "sizes": [
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
+    ],
+    "scenarios": [
+      "ample_time",
+      "limited_time",
+      "many_fixed_events",
+      "close_deadlines",
+      "mixed_priorities_durations"
+    ],
+    "algorithms": [
+      "priority_sort",
+      "rating_sort",
+      "full_scheduling_engine"
+    ],
+    "generatedAt": "2026-11-27T19:17:15.981Z"
+  },
+  "results": [
+    {
+      "scenario": "ample_time",
+      "seed": 20261112,
+      "taskCount": 10,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 2.131968,
+        "availableTimeUtilization": 0.933333,
+        "overdueTasks": 2,
+        "runtimeMs": 4.4423,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 630,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261112,
+      "taskCount": 10,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 2.967326,
+        "availableTimeUtilization": 0.927407,
+        "overdueTasks": 1,
+        "runtimeMs": 2.69,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 626,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261112,
+      "taskCount": 10,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 6,
+        "totalRatingOfScheduledTasks": 2.260347,
+        "availableTimeUtilization": 0.622222,
+        "overdueTasks": 2,
+        "runtimeMs": 14.8179,
+        "scheduledTasks": 6,
+        "scheduledMinutes": 420,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261127,
+      "taskCount": 25,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 3.934711,
+        "availableTimeUtilization": 0.983704,
+        "overdueTasks": 5,
+        "runtimeMs": 3.0776,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 664,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261127,
+      "taskCount": 25,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 4.85875,
+        "availableTimeUtilization": 0.96,
+        "overdueTasks": 4,
+        "runtimeMs": 3.3792,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 648,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261127,
+      "taskCount": 25,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 4.802581,
+        "availableTimeUtilization": 0.853333,
+        "overdueTasks": 4,
+        "runtimeMs": 16.5023,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 576,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261152,
+      "taskCount": 50,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 4.862199,
+        "availableTimeUtilization": 0.980741,
+        "overdueTasks": 5,
+        "runtimeMs": 4.0705,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 662,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261152,
+      "taskCount": 50,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 6.654491,
+        "availableTimeUtilization": 0.983704,
+        "overdueTasks": 4,
+        "runtimeMs": 4.0844,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 664,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261152,
+      "taskCount": 50,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 14,
+        "totalRatingOfScheduledTasks": 7.789329,
+        "availableTimeUtilization": 0.90963,
+        "overdueTasks": 4,
+        "runtimeMs": 22.5838,
+        "scheduledTasks": 14,
+        "scheduledMinutes": 614,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261202,
+      "taskCount": 100,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 4.482373,
+        "availableTimeUtilization": 0.986667,
+        "overdueTasks": 10,
+        "runtimeMs": 7.257,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 666,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261202,
+      "taskCount": 100,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 6.946319,
+        "availableTimeUtilization": 0.986667,
+        "overdueTasks": 8,
+        "runtimeMs": 6.4806,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 666,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261202,
+      "taskCount": 100,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 17,
+        "totalRatingOfScheduledTasks": 8.856609,
+        "availableTimeUtilization": 0.915556,
+        "overdueTasks": 9,
+        "runtimeMs": 36.9629,
+        "scheduledTasks": 17,
+        "scheduledMinutes": 618,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261352,
+      "taskCount": 250,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 12,
+        "totalRatingOfScheduledTasks": 7.496042,
+        "availableTimeUtilization": 0.991111,
+        "overdueTasks": 29,
+        "runtimeMs": 16.3075,
+        "scheduledTasks": 12,
+        "scheduledMinutes": 669,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261352,
+      "taskCount": 250,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 6.460613,
+        "availableTimeUtilization": 0.994074,
+        "overdueTasks": 28,
+        "runtimeMs": 16.0237,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 671,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261352,
+      "taskCount": 250,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 24,
+        "totalRatingOfScheduledTasks": 13.569537,
+        "availableTimeUtilization": 0.943704,
+        "overdueTasks": 28,
+        "runtimeMs": 87.156,
+        "scheduledTasks": 24,
+        "scheduledMinutes": 637,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261602,
+      "taskCount": 500,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 11,
+        "totalRatingOfScheduledTasks": 6.461169,
+        "availableTimeUtilization": 0.982222,
+        "overdueTasks": 48,
+        "runtimeMs": 34.0908,
+        "scheduledTasks": 11,
+        "scheduledMinutes": 663,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261602,
+      "taskCount": 500,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 6.798646,
+        "availableTimeUtilization": 0.991111,
+        "overdueTasks": 46,
+        "runtimeMs": 34.2377,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 669,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "ample_time",
+      "seed": 20261602,
+      "taskCount": 500,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 30,
+        "totalRatingOfScheduledTasks": 18.290602,
+        "availableTimeUtilization": 0.979259,
+        "overdueTasks": 43,
+        "runtimeMs": 176.4893,
+        "scheduledTasks": 30,
+        "scheduledMinutes": 661,
+        "availableMinutes": 675
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361115,
+      "taskCount": 10,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.097361,
+        "availableTimeUtilization": 0.742857,
+        "overdueTasks": 0,
+        "runtimeMs": 1.5326,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 156,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361115,
+      "taskCount": 10,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.097361,
+        "availableTimeUtilization": 0.742857,
+        "overdueTasks": 0,
+        "runtimeMs": 1.507,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 156,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361115,
+      "taskCount": 10,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.097361,
+        "availableTimeUtilization": 0.742857,
+        "overdueTasks": 0,
+        "runtimeMs": 5.5015,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 156,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361130,
+      "taskCount": 25,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.085532,
+        "availableTimeUtilization": 0.904762,
+        "overdueTasks": 0,
+        "runtimeMs": 2.937,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 190,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361130,
+      "taskCount": 25,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.094722,
+        "availableTimeUtilization": 0.914286,
+        "overdueTasks": 0,
+        "runtimeMs": 3.3349,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 192,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361130,
+      "taskCount": 25,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.085532,
+        "availableTimeUtilization": 0.904762,
+        "overdueTasks": 0,
+        "runtimeMs": 13.5601,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 190,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361155,
+      "taskCount": 50,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 2,
+        "totalRatingOfScheduledTasks": 1.002153,
+        "availableTimeUtilization": 0.942857,
+        "overdueTasks": 5,
+        "runtimeMs": 3.6179,
+        "scheduledTasks": 2,
+        "scheduledMinutes": 198,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361155,
+      "taskCount": 50,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.238345,
+        "availableTimeUtilization": 0.947619,
+        "overdueTasks": 5,
+        "runtimeMs": 3.6659,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 199,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361155,
+      "taskCount": 50,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.943125,
+        "availableTimeUtilization": 0.880952,
+        "overdueTasks": 4,
+        "runtimeMs": 15.768,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 185,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361205,
+      "taskCount": 100,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 4,
+        "totalRatingOfScheduledTasks": 2.507789,
+        "availableTimeUtilization": 0.938095,
+        "overdueTasks": 2,
+        "runtimeMs": 7.9598,
+        "scheduledTasks": 4,
+        "scheduledMinutes": 197,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361205,
+      "taskCount": 100,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 6,
+        "totalRatingOfScheduledTasks": 3.97441,
+        "availableTimeUtilization": 0.985714,
+        "overdueTasks": 2,
+        "runtimeMs": 8.2012,
+        "scheduledTasks": 6,
+        "scheduledMinutes": 207,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361205,
+      "taskCount": 100,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 4.429086,
+        "availableTimeUtilization": 0.97619,
+        "overdueTasks": 2,
+        "runtimeMs": 40.0066,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 205,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361355,
+      "taskCount": 250,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.777303,
+        "availableTimeUtilization": 0.919048,
+        "overdueTasks": 16,
+        "runtimeMs": 16.2637,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 193,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361355,
+      "taskCount": 250,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 3.771389,
+        "availableTimeUtilization": 0.971429,
+        "overdueTasks": 14,
+        "runtimeMs": 17.1527,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 204,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361355,
+      "taskCount": 250,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 10,
+        "totalRatingOfScheduledTasks": 5.852662,
+        "availableTimeUtilization": 0.919048,
+        "overdueTasks": 14,
+        "runtimeMs": 97.762,
+        "scheduledTasks": 10,
+        "scheduledMinutes": 193,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361605,
+      "taskCount": 500,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 3.225324,
+        "availableTimeUtilization": 0.947619,
+        "overdueTasks": 20,
+        "runtimeMs": 32.7106,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 199,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361605,
+      "taskCount": 500,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.713634,
+        "availableTimeUtilization": 0.92381,
+        "overdueTasks": 21,
+        "runtimeMs": 27.8684,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 194,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "limited_time",
+      "seed": 20361605,
+      "taskCount": 500,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 10,
+        "totalRatingOfScheduledTasks": 6.174688,
+        "availableTimeUtilization": 0.909524,
+        "overdueTasks": 18,
+        "runtimeMs": 122.2169,
+        "scheduledTasks": 10,
+        "scheduledMinutes": 191,
+        "availableMinutes": 210
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461118,
+      "taskCount": 10,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 1.20934,
+        "availableTimeUtilization": 0.336842,
+        "overdueTasks": 0,
+        "runtimeMs": 0.9628,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 96,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461118,
+      "taskCount": 10,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 1.20934,
+        "availableTimeUtilization": 0.336842,
+        "overdueTasks": 0,
+        "runtimeMs": 1.0221,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 96,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461118,
+      "taskCount": 10,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 1.20934,
+        "availableTimeUtilization": 0.336842,
+        "overdueTasks": 0,
+        "runtimeMs": 3.7139,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 96,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461133,
+      "taskCount": 25,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.106782,
+        "availableTimeUtilization": 0.670175,
+        "overdueTasks": 4,
+        "runtimeMs": 2.2279,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 191,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461133,
+      "taskCount": 25,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.106782,
+        "availableTimeUtilization": 0.670175,
+        "overdueTasks": 4,
+        "runtimeMs": 1.9241,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 191,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461133,
+      "taskCount": 25,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.106782,
+        "availableTimeUtilization": 0.670175,
+        "overdueTasks": 4,
+        "runtimeMs": 10.9234,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 191,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461158,
+      "taskCount": 50,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 11,
+        "totalRatingOfScheduledTasks": 4.860995,
+        "availableTimeUtilization": 0.891228,
+        "overdueTasks": 6,
+        "runtimeMs": 2.4253,
+        "scheduledTasks": 11,
+        "scheduledMinutes": 254,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461158,
+      "taskCount": 50,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 4.682558,
+        "availableTimeUtilization": 0.838596,
+        "overdueTasks": 5,
+        "runtimeMs": 2.3852,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 239,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461158,
+      "taskCount": 50,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 10,
+        "totalRatingOfScheduledTasks": 4.81265,
+        "availableTimeUtilization": 0.782456,
+        "overdueTasks": 5,
+        "runtimeMs": 13.186,
+        "scheduledTasks": 10,
+        "scheduledMinutes": 223,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461208,
+      "taskCount": 100,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 4.579097,
+        "availableTimeUtilization": 0.845614,
+        "overdueTasks": 9,
+        "runtimeMs": 4.0653,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 241,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461208,
+      "taskCount": 100,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 5.717778,
+        "availableTimeUtilization": 0.85614,
+        "overdueTasks": 8,
+        "runtimeMs": 4.421,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 244,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461208,
+      "taskCount": 100,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 5.484062,
+        "availableTimeUtilization": 0.789474,
+        "overdueTasks": 8,
+        "runtimeMs": 20.4509,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 225,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461358,
+      "taskCount": 250,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 4.368808,
+        "availableTimeUtilization": 0.877193,
+        "overdueTasks": 24,
+        "runtimeMs": 9.771,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 250,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461358,
+      "taskCount": 250,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 5.50728,
+        "availableTimeUtilization": 0.866667,
+        "overdueTasks": 20,
+        "runtimeMs": 9.7623,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 247,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461358,
+      "taskCount": 250,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 11,
+        "totalRatingOfScheduledTasks": 6.162604,
+        "availableTimeUtilization": 0.796491,
+        "overdueTasks": 22,
+        "runtimeMs": 54.8006,
+        "scheduledTasks": 11,
+        "scheduledMinutes": 227,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461608,
+      "taskCount": 500,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 6.151134,
+        "availableTimeUtilization": 0.866667,
+        "overdueTasks": 58,
+        "runtimeMs": 20.239,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 247,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461608,
+      "taskCount": 500,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 7.001921,
+        "availableTimeUtilization": 0.835088,
+        "overdueTasks": 58,
+        "runtimeMs": 20.5849,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 238,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "many_fixed_events",
+      "seed": 20461608,
+      "taskCount": 500,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 13,
+        "totalRatingOfScheduledTasks": 8.455428,
+        "availableTimeUtilization": 0.866667,
+        "overdueTasks": 57,
+        "runtimeMs": 108.2793,
+        "scheduledTasks": 13,
+        "scheduledMinutes": 247,
+        "availableMinutes": 285
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561121,
+      "taskCount": 10,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 2,
+        "totalRatingOfScheduledTasks": 1.496586,
+        "availableTimeUtilization": 0.287037,
+        "overdueTasks": 8,
+        "runtimeMs": 0.8554,
+        "scheduledTasks": 2,
+        "scheduledMinutes": 155,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561121,
+      "taskCount": 10,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.331887,
+        "availableTimeUtilization": 0.37963,
+        "overdueTasks": 7,
+        "runtimeMs": 0.8561,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 205,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561121,
+      "taskCount": 10,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.172141,
+        "availableTimeUtilization": 0.331481,
+        "overdueTasks": 7,
+        "runtimeMs": 3.0465,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 179,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561136,
+      "taskCount": 25,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 4,
+        "totalRatingOfScheduledTasks": 2.438206,
+        "availableTimeUtilization": 0.412963,
+        "overdueTasks": 21,
+        "runtimeMs": 1.3774,
+        "scheduledTasks": 4,
+        "scheduledMinutes": 223,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561136,
+      "taskCount": 25,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 3.028866,
+        "availableTimeUtilization": 0.485185,
+        "overdueTasks": 20,
+        "runtimeMs": 1.4827,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 262,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561136,
+      "taskCount": 25,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.9536,
+        "availableTimeUtilization": 0.32037,
+        "overdueTasks": 20,
+        "runtimeMs": 5.6853,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 173,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561161,
+      "taskCount": 50,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 3.576493,
+        "availableTimeUtilization": 0.494444,
+        "overdueTasks": 45,
+        "runtimeMs": 3.1048,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 267,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561161,
+      "taskCount": 50,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 6,
+        "totalRatingOfScheduledTasks": 4.63213,
+        "availableTimeUtilization": 0.496296,
+        "overdueTasks": 44,
+        "runtimeMs": 3.1832,
+        "scheduledTasks": 6,
+        "scheduledMinutes": 268,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561161,
+      "taskCount": 50,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 5.138414,
+        "availableTimeUtilization": 0.401852,
+        "overdueTasks": 43,
+        "runtimeMs": 15.8791,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 217,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561211,
+      "taskCount": 100,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.303264,
+        "availableTimeUtilization": 0.455556,
+        "overdueTasks": 97,
+        "runtimeMs": 5.3299,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 246,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561211,
+      "taskCount": 100,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 3,
+        "totalRatingOfScheduledTasks": 2.504942,
+        "availableTimeUtilization": 0.446296,
+        "overdueTasks": 97,
+        "runtimeMs": 5.0847,
+        "scheduledTasks": 3,
+        "scheduledMinutes": 241,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561211,
+      "taskCount": 100,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 5.649074,
+        "availableTimeUtilization": 0.407407,
+        "overdueTasks": 92,
+        "runtimeMs": 26.5149,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 220,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561361,
+      "taskCount": 250,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 4.880706,
+        "availableTimeUtilization": 0.47963,
+        "overdueTasks": 243,
+        "runtimeMs": 13.8346,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 259,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561361,
+      "taskCount": 250,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 4.638299,
+        "availableTimeUtilization": 0.494444,
+        "overdueTasks": 245,
+        "runtimeMs": 12.0247,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 267,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561361,
+      "taskCount": 250,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 12,
+        "totalRatingOfScheduledTasks": 8.580139,
+        "availableTimeUtilization": 0.466667,
+        "overdueTasks": 238,
+        "runtimeMs": 62.0644,
+        "scheduledTasks": 12,
+        "scheduledMinutes": 252,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561611,
+      "taskCount": 500,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 4,
+        "totalRatingOfScheduledTasks": 3.152025,
+        "availableTimeUtilization": 0.490741,
+        "overdueTasks": 496,
+        "runtimeMs": 21.9852,
+        "scheduledTasks": 4,
+        "scheduledMinutes": 265,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561611,
+      "taskCount": 500,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 4.455046,
+        "availableTimeUtilization": 0.496296,
+        "overdueTasks": 495,
+        "runtimeMs": 22.7383,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 268,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "close_deadlines",
+      "seed": 20561611,
+      "taskCount": 500,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 12,
+        "totalRatingOfScheduledTasks": 8.964954,
+        "availableTimeUtilization": 0.437037,
+        "overdueTasks": 488,
+        "runtimeMs": 116.9175,
+        "scheduledTasks": 12,
+        "scheduledMinutes": 236,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661124,
+      "taskCount": 10,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 2.50588,
+        "availableTimeUtilization": 0.874074,
+        "overdueTasks": 1,
+        "runtimeMs": 0.93,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 472,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661124,
+      "taskCount": 10,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 3.005278,
+        "availableTimeUtilization": 0.933333,
+        "overdueTasks": 0,
+        "runtimeMs": 0.9744,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 504,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661124,
+      "taskCount": 10,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 4,
+        "totalRatingOfScheduledTasks": 2.296887,
+        "availableTimeUtilization": 0.646296,
+        "overdueTasks": 1,
+        "runtimeMs": 3.7259,
+        "scheduledTasks": 4,
+        "scheduledMinutes": 349,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661139,
+      "taskCount": 25,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 4.407593,
+        "availableTimeUtilization": 0.998148,
+        "overdueTasks": 3,
+        "runtimeMs": 1.4598,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 539,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661139,
+      "taskCount": 25,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 6,
+        "totalRatingOfScheduledTasks": 3.761134,
+        "availableTimeUtilization": 0.97963,
+        "overdueTasks": 3,
+        "runtimeMs": 1.6164,
+        "scheduledTasks": 6,
+        "scheduledMinutes": 529,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661139,
+      "taskCount": 25,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 11,
+        "totalRatingOfScheduledTasks": 5.321898,
+        "availableTimeUtilization": 0.9,
+        "overdueTasks": 2,
+        "runtimeMs": 6.7761,
+        "scheduledTasks": 11,
+        "scheduledMinutes": 486,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661164,
+      "taskCount": 50,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 6,
+        "totalRatingOfScheduledTasks": 3.346678,
+        "availableTimeUtilization": 0.968519,
+        "overdueTasks": 8,
+        "runtimeMs": 2.512,
+        "scheduledTasks": 6,
+        "scheduledMinutes": 523,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661164,
+      "taskCount": 50,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 5,
+        "totalRatingOfScheduledTasks": 3.820926,
+        "availableTimeUtilization": 0.97037,
+        "overdueTasks": 7,
+        "runtimeMs": 2.5807,
+        "scheduledTasks": 5,
+        "scheduledMinutes": 524,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661164,
+      "taskCount": 50,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 10,
+        "totalRatingOfScheduledTasks": 5.599074,
+        "availableTimeUtilization": 0.851852,
+        "overdueTasks": 6,
+        "runtimeMs": 14.7525,
+        "scheduledTasks": 10,
+        "scheduledMinutes": 460,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661214,
+      "taskCount": 100,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 9,
+        "totalRatingOfScheduledTasks": 5.408264,
+        "availableTimeUtilization": 0.97037,
+        "overdueTasks": 5,
+        "runtimeMs": 5.1035,
+        "scheduledTasks": 9,
+        "scheduledMinutes": 524,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661214,
+      "taskCount": 100,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 10,
+        "totalRatingOfScheduledTasks": 7.38625,
+        "availableTimeUtilization": 1,
+        "overdueTasks": 4,
+        "runtimeMs": 4.8536,
+        "scheduledTasks": 10,
+        "scheduledMinutes": 540,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661214,
+      "taskCount": 100,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 17,
+        "totalRatingOfScheduledTasks": 9.805,
+        "availableTimeUtilization": 0.927778,
+        "overdueTasks": 6,
+        "runtimeMs": 22.1712,
+        "scheduledTasks": 17,
+        "scheduledMinutes": 501,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661364,
+      "taskCount": 250,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 5.001921,
+        "availableTimeUtilization": 0.981481,
+        "overdueTasks": 32,
+        "runtimeMs": 12.0403,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 530,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661364,
+      "taskCount": 250,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 6,
+        "totalRatingOfScheduledTasks": 4.736238,
+        "availableTimeUtilization": 0.987037,
+        "overdueTasks": 31,
+        "runtimeMs": 12.3071,
+        "scheduledTasks": 6,
+        "scheduledMinutes": 533,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661364,
+      "taskCount": 250,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 23,
+        "totalRatingOfScheduledTasks": 12.6,
+        "availableTimeUtilization": 0.916667,
+        "overdueTasks": 31,
+        "runtimeMs": 59.1411,
+        "scheduledTasks": 23,
+        "scheduledMinutes": 495,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661614,
+      "taskCount": 500,
+      "algorithm": "priority_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 7,
+        "totalRatingOfScheduledTasks": 3.718981,
+        "availableTimeUtilization": 0.981481,
+        "overdueTasks": 35,
+        "runtimeMs": 24.1766,
+        "scheduledTasks": 7,
+        "scheduledMinutes": 530,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661614,
+      "taskCount": 500,
+      "algorithm": "rating_sort",
+      "metrics": {
+        "tasksMeetingDeadline": 8,
+        "totalRatingOfScheduledTasks": 6.696528,
+        "availableTimeUtilization": 1,
+        "overdueTasks": 34,
+        "runtimeMs": 22.9185,
+        "scheduledTasks": 8,
+        "scheduledMinutes": 540,
+        "availableMinutes": 540
+      }
+    },
+    {
+      "scenario": "mixed_priorities_durations",
+      "seed": 20661614,
+      "taskCount": 500,
+      "algorithm": "full_scheduling_engine",
+      "metrics": {
+        "tasksMeetingDeadline": 25,
+        "totalRatingOfScheduledTasks": 13.954248,
+        "availableTimeUtilization": 0.957407,
+        "overdueTasks": 35,
+        "runtimeMs": 139.5654,
+        "scheduledTasks": 25,
+        "scheduledMinutes": 517,
+        "availableMinutes": 540
+      }
+    }
+  ]
+}

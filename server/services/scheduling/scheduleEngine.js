@@ -183,7 +183,7 @@ export const buildSchedule = ({
         const lateHours = deadline === null ? 0 : Math.max(0, placement.end - deadline) / 3_600_000;
         const L_i = clamp(lateHours / options.deadlinePenaltyHorizonHours);
         const utility = clamp(placement.score - options.lambda * L_i);
-        scheduled.push({ taskId: taskId(task), title: task.title, start, end, durationMinutes, rating: placement.score, scoreComponents: { ...score, T_i: placement.timeFactor, R_i: placement.score }, L_i, utility });
+        scheduled.push({ taskId: taskId(task), title: task.title, start, end, durationMinutes, deadline: task.deadline ?? null, rating: placement.score, scoreComponents: { ...score, T_i: placement.timeFactor, R_i: placement.score }, L_i, utility });
         const startMs = placement.start;
         const endMs = placement.end;
         freeIntervals = freeIntervals.flatMap((slot) => {

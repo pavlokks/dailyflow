@@ -21,6 +21,7 @@ const navigationItems = [
   { icon: LayoutDashboard, label: 'Огляд', to: '/dashboard' },
   { icon: Target, label: 'Задачі', to: '/tasks' },
   { icon: CalendarDays, label: 'Події', to: '/events' },
+  { icon: CalendarDays, label: 'Розклад', to: '/schedule' },
   { icon: Bot, label: 'Помічник', to: '/ai-assistant' },
   { icon: Timer, label: 'Таймер Помодоро', to: '/focus' },
   { icon: Newspaper, label: 'Новини', to: '/news' },

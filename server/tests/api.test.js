@@ -68,6 +68,20 @@ test('API isolates task/event data by authenticated user and supplies legacy eve
     assert.equal(events.some((item) => item._id === String(foreignEvent._id)), false);
     assert.equal(events.find((item) => item._id === String(legacyEventId)).durationMinutes, 60);
 
+    const dateParts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const scheduleResponse = await request('/api/schedules/generate', {
+      method: 'POST', body: JSON.stringify({ date: `${dateParts.year}-${dateParts.month}-${dateParts.day}` }),
+    });
+    const schedulePayload = await scheduleResponse.json();
+    assert.equal(scheduleResponse.status, 200);
+    assert.equal(schedulePayload.schedule.timeZone, 'Europe/Kyiv');
+    assert.ok(schedulePayload.schedule.unscheduled.some((item) => item.taskId === String(ownTask._id)));
+    assert.equal(schedulePayload.schedule.unscheduled.some((item) => item.taskId === String(foreignTask._id)), false);
+    assert.equal(schedulePayload.fixedEvents.some((item) => item._id === String(foreignEvent._id)), false);
+    assert.equal(schedulePayload.fixedEvents.find((item) => item._id === String(legacyEventId)).durationMinutes, 60);
+
     const taskUpdate = await request(`/api/tasks/${foreignTask._id}`, { method: 'PUT', body: JSON.stringify({ title: 'Stolen' }) });
     const taskDelete = await request(`/api/tasks/${foreignTask._id}`, { method: 'DELETE' });
     const eventUpdate = await request(`/api/events/${foreignEvent._id}`, { method: 'PUT', body: JSON.stringify({ title: 'Stolen' }) });

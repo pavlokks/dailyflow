@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import newsRoutes from './routes/newsRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
+import scheduleRoutes from './routes/scheduleRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 import weatherRoutes from './routes/weatherRoutes.js';
 
@@ -42,6 +43,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/schedules', scheduleRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/weather', weatherRoutes);
 

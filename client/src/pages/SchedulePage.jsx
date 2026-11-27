@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Clock3, WandSparkles } from 'lucide-react';
 import AppTopbar from '../components/AppTopbar.jsx';
 import DashboardShell from '../components/DashboardShell.jsx';
@@ -29,6 +29,18 @@ const SchedulePage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const timeZone = result?.schedule?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+  useEffect(() => {
+    let mounted = true;
+    setResult(null);
+    setError('');
+    api.get(`/schedules/${date}`).then(({ data }) => {
+      if (mounted) setResult(data);
+    }).catch((requestError) => {
+      if (mounted && requestError.response?.status !== 404) setError(getApiErrorMessage(requestError, 'Не вдалося завантажити збережений розклад.'));
+    });
+    return () => { mounted = false; };
+  }, [date]);
   const timeline = useMemo(() => {
     if (!result) return [];
     return [
@@ -47,10 +59,49 @@ const SchedulePage = () => {
     try {
       setIsLoading(true);
       setError('');
-      const { data } = await api.post('/schedules/generate', { date });
+      const { data } = result
+        ? await api.post('/schedules/reschedule', { date, trigger: 'manual' })
+        : await api.post('/schedules/generate', { date });
       setResult(data);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Не вдалося сформувати розклад.'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const finishTask = async (item) => {
+    try {
+      setIsLoading(true);
+      setError('');
+      const actualEnd = new Date();
+      const plannedEnd = new Date(item.end);
+      const trigger = actualEnd < plannedEnd ? 'task_finished_early' : 'task_finished_late';
+      const { data } = await api.post('/schedules/reschedule', {
+        date,
+        taskId: item.taskId,
+        trigger,
+        actualStart: item.actualStart || item.start,
+        actualEnd: actualEnd.toISOString(),
+      });
+      setResult(data);
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, 'Не вдалося завершити задачу та оновити розклад.'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const startTask = async (item) => {
+    try {
+      setIsLoading(true);
+      setError('');
+      const { data } = await api.post('/schedules/reschedule', {
+        date, taskId: item.taskId, trigger: 'task_started', actualStart: new Date().toISOString(),
+      });
+      setResult(data);
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, 'Не вдалося розпочати задачу.'));
     } finally {
       setIsLoading(false);
     }
@@ -67,7 +118,7 @@ const SchedulePage = () => {
           <form className='schedule-controls' onSubmit={generateSchedule}>
             <label>Дата <input type='date' value={date} onChange={(event) => setDate(event.target.value)} required /></label>
             <button className='schedule-generate-button' type='submit' disabled={isLoading || !date}>
-              <WandSparkles size={16} /> {isLoading ? 'Формуємо...' : 'Сформувати розклад'}
+              <WandSparkles size={16} /> {isLoading ? 'Оновлюємо...' : result ? 'Перепланувати' : 'Сформувати розклад'}
             </button>
           </form>
           {error && <ModuleState tone='error'>{error}</ModuleState>}
@@ -93,6 +144,8 @@ const SchedulePage = () => {
                         <small>{item.durationMinutes} хв</small>
                         {item.type === 'task' && <small>Рейтинг {item.rating.toFixed(2)} · пріоритет {item.scoreComponents.P_i === 1 ? 'високий' : item.scoreComponents.P_i === 0.5 ? 'середній' : 'низький'}</small>}
                         {item.type === 'task' && <small>Дедлайн: {formatDeadline(item.deadline, timeZone)}</small>}
+                        {item.type === 'task' && item.status === 'planned' && <button className='schedule-finish-button' type='button' onClick={() => startTask(item)} disabled={isLoading}>Розпочати</button>}
+                        {item.type === 'task' && item.status === 'in_progress' && <button className='schedule-finish-button' type='button' onClick={() => finishTask(item)} disabled={isLoading}>Завершити та перепланувати</button>}
                       </div>
                     </article>
                   ))}

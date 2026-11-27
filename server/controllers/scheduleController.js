@@ -1,6 +1,5 @@
-import Event from '../models/Event.js';
-import Task from '../models/Task.js';
-import { buildSchedule, localDateTimeToInstant } from '../services/scheduling/scheduleEngine.js';
+import { localDateTimeToInstant } from '../services/scheduling/scheduleEngine.js';
+import { generateUserSchedule, getUserSchedule, rescheduleUserDay } from '../services/scheduling/schedulePersistence.js';
 
 const localDateKey = (date, timeZone) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -31,24 +30,40 @@ export const generateSchedule = async (req, res) => {
     const selectedDate = date || localDateKey(now, availability.timeZone);
     const dayStart = localDateTimeToInstant(selectedDate, '00:00', availability.timeZone).getTime();
     const dayEnd = localDateTimeToInstant(nextDateKey(selectedDate), '00:00', availability.timeZone).getTime();
-    const [tasks, allEvents] = await Promise.all([
-      Task.find({ user: req.user._id, deletedAt: null, completed: false }).lean(),
-      Event.find({ user: req.user._id, deletedAt: null }).sort({ date: 1 }).lean(),
-    ]);
-    const fixedEvents = allEvents.filter((event) => {
+    const result = await generateUserSchedule(req.user, selectedDate, now);
+    const fixedEvents = result.fixedEvents.filter((event) => {
       const start = new Date(event.date).getTime();
-      const duration = Number.isInteger(event.durationMinutes) && event.durationMinutes > 0 ? event.durationMinutes : 60;
-      return start < dayEnd && start + duration * 60_000 > dayStart;
+      return start < dayEnd && start + event.durationMinutes * 60_000 > dayStart;
     });
-    const schedule = buildSchedule({ tasks, fixedEvents: allEvents, now, date: selectedDate, ...availability });
-    return res.json({ schedule, fixedEvents: fixedEvents.map((event) => ({
-      _id: event._id,
-      title: event.title,
-      description: event.description,
-      date: event.date,
-      durationMinutes: Number.isInteger(event.durationMinutes) && event.durationMinutes > 0 ? event.durationMinutes : 60,
-    })) });
+    return res.json({ ...result, fixedEvents });
   } catch (error) {
     return res.status(400).json({ message: error.message || 'Could not generate schedule.' });
+  }
+};
+
+export const getSchedule = async (req, res) => {
+  try {
+    const result = await getUserSchedule(req.user, req.params.date);
+    if (!result) return res.status(404).json({ message: 'No saved schedule for this date.' });
+    return res.json(result);
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
+  }
+};
+
+export const reschedule = async (req, res) => {
+  try {
+    const { date, trigger, taskId, actualStart, actualEnd } = req.body || {};
+    if (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date))) return res.status(400).json({ message: 'Date must use YYYY-MM-DD format.' });
+    const supportedTriggers = ['manual', 'task_started', 'task_finished_early', 'task_finished_late', 'task_completed'];
+    if (trigger !== undefined && !supportedTriggers.includes(trigger)) return res.status(400).json({ message: 'Unsupported rescheduling trigger.' });
+    for (const [label, value] of [['actualStart', actualStart], ['actualEnd', actualEnd]]) {
+      if (value !== undefined && Number.isNaN(new Date(value).getTime())) return res.status(400).json({ message: `${label} must be a valid date.` });
+    }
+    if (actualStart && actualEnd && new Date(actualEnd) < new Date(actualStart)) return res.status(400).json({ message: 'actualEnd cannot be earlier than actualStart.' });
+    const result = await rescheduleUserDay(req.user, { date, trigger, taskId, actualStart, actualEnd });
+    return res.json(result);
+  } catch (error) {
+    return res.status(400).json({ message: error.message || 'Could not reschedule this day.' });
   }
 };

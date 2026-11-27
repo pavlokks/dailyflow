@@ -50,6 +50,7 @@ const EventsModule = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState('60');
   const [isCreating, setIsCreating] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
   const [trashEvents, setTrashEvents] = useState([]);
@@ -58,6 +59,7 @@ const EventsModule = () => {
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editDate, setEditDate] = useState('');
+  const [editDurationMinutes, setEditDurationMinutes] = useState('60');
   const [confirmDeleteAllAction, setConfirmDeleteAllAction] = useState('');
   const [isEventFormOpen, setIsEventFormOpen] = useState(() => readSessionFlag(eventFormOpenKey));
 
@@ -114,6 +116,7 @@ const EventsModule = () => {
     setEditTitle(event.title || '');
     setEditDescription(event.description || '');
     setEditDate(formatDateTimeInput(event.date));
+    setEditDurationMinutes(String(event.durationMinutes ?? 60));
   };
 
   const closeEditEvent = () => {
@@ -140,6 +143,7 @@ const EventsModule = () => {
         title: trimmedTitle,
         description: trimmedDescription,
         date,
+        durationMinutes: Number(durationMinutes),
       });
 
       setEvents((currentEvents) =>
@@ -150,6 +154,7 @@ const EventsModule = () => {
       setTitle('');
       setDescription('');
       setDate('');
+      setDurationMinutes('60');
       notifyEventsUpdated();
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Не вдалося додати подію. Спробуйте ще раз.'));
@@ -207,6 +212,7 @@ const EventsModule = () => {
         title: editTitle.trim(),
         description: editDescription.trim(),
         date: editDate,
+        durationMinutes: Number(editDurationMinutes),
       });
 
       setEvents((currentEvents) =>
@@ -321,6 +327,9 @@ const EventsModule = () => {
           value={date}
           onChange={(event) => setDate(event.target.value)}
         />
+        <label>Тривалість (хвилини)
+          <input type='number' min='1' step='1' value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} required />
+        </label>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value)}
@@ -366,6 +375,7 @@ const EventsModule = () => {
             <div className='event-item' key={currentEvent._id}>
               <div>
                 <time dateTime={currentEvent.date}>{formatEventDate(currentEvent.date)}</time>
+                <span>{currentEvent.durationMinutes ?? 60} хв</span>
                 <h3>{currentEvent.title}</h3>
                 {currentEvent.description && <p>{currentEvent.description}</p>}
               </div>
@@ -480,6 +490,9 @@ const EventsModule = () => {
                 value={editDate}
                 onChange={(event) => setEditDate(event.target.value)}
               />
+              <label>Тривалість (хвилини)
+                <input type='number' min='1' step='1' value={editDurationMinutes} onChange={(event) => setEditDurationMinutes(event.target.value)} required />
+              </label>
               <textarea
                 value={editDescription}
                 onChange={(event) => setEditDescription(event.target.value)}

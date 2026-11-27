@@ -11,6 +11,9 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [city, setCity] = useState('');
+  const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Kyiv');
+  const [workingHours, setWorkingHours] = useState({ startTime: '09:00', endTime: '18:00' });
+  const [workingDays, setWorkingDays] = useState([1, 2, 3, 4, 5]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -23,6 +26,9 @@ const ProfilePage = () => {
         const { data } = await api.get('/auth/me');
         setUser(data.user);
         setCity(data.user.city || '');
+        setTimezone(data.user.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Kyiv');
+        setWorkingHours(data.user.workingHours || { startTime: '09:00', endTime: '18:00' });
+        setWorkingDays(data.user.workingDays || [1, 2, 3, 4, 5]);
       } catch (requestError) {
         setError(
           getApiErrorMessage(requestError, 'Не вдалося завантажити профіль. Спробуйте ще раз.'),
@@ -39,15 +45,32 @@ const ProfilePage = () => {
     event.preventDefault();
 
     try {
+      new Intl.DateTimeFormat('en-US', { timeZone: timezone });
+    } catch {
+      setError('Вкажіть коректний часовий пояс IANA.');
+      return;
+    }
+    if (workingHours.startTime >= workingHours.endTime) {
+      setError('Час початку має бути раніше часу завершення.');
+      return;
+    }
+
+    try {
       setIsSaving(true);
       setError('');
       setSuccess('');
       const { data } = await api.put('/auth/me', {
         city,
+        timezone,
+        workingHours,
+        workingDays,
       });
 
       setUser(data.user);
       setCity(data.user.city || '');
+      setTimezone(data.user.timezone || timezone);
+      setWorkingHours(data.user.workingHours || workingHours);
+      setWorkingDays(data.user.workingDays || workingDays);
       setSuccess('Профіль оновлено.');
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Не вдалося оновити місто. Спробуйте ще раз.'));
@@ -94,6 +117,20 @@ const ProfilePage = () => {
                     onChange={(event) => setCity(event.target.value)}
                     placeholder='Київ'
                   />
+                  <label>Часовий пояс (IANA)
+                    <input type='text' value={timezone} onChange={(event) => setTimezone(event.target.value)} placeholder='Europe/Kyiv' required />
+                  </label>
+                  <fieldset className='working-hours-fields'>
+                    <legend>Робочі години</legend>
+                    <label>Початок <input type='time' value={workingHours.startTime} onChange={(event) => setWorkingHours((current) => ({ ...current, startTime: event.target.value }))} required /></label>
+                    <label>Завершення <input type='time' value={workingHours.endTime} onChange={(event) => setWorkingHours((current) => ({ ...current, endTime: event.target.value }))} required /></label>
+                  </fieldset>
+                  <fieldset className='working-days-fields'>
+                    <legend>Робочі дні</legend>
+                    {[['Пн', 1], ['Вт', 2], ['Ср', 3], ['Чт', 4], ['Пт', 5], ['Сб', 6], ['Нд', 7]].map(([label, day]) => (
+                      <label key={day}><input type='checkbox' checked={workingDays.includes(day)} onChange={() => setWorkingDays((current) => current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort())} /> {label}</label>
+                    ))}
+                  </fieldset>
                   <button type='submit' disabled={isSaving}>
                     {isSaving ? 'Збереження...' : 'Зберегти'}
                   </button>

@@ -2,13 +2,15 @@ import Event from '../models/Event.js';
 
 export const createEvent = async (req, res) => {
   try {
-    const { title, description, date } = req.body;
+    const { title, description, date, durationMinutes = 60 } = req.body;
 
     if (!title) {
       return res.status(400).json({
         message: 'Назва події необхідна',
       });
     }
+
+    if (!Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 1) return res.status(400).json({ message: 'Duration must be a positive integer number of minutes.' });
 
     if (!date) {
       return res.status(400).json({
@@ -20,6 +22,7 @@ export const createEvent = async (req, res) => {
       title,
       description,
       date,
+      durationMinutes: Number(durationMinutes),
       user: req.user._id,
     });
 
@@ -38,9 +41,9 @@ export const getUserEvents = async (req, res) => {
     const events = await Event.find({
       user: req.user._id,
       deletedAt: showTrash ? { $ne: null } : null,
-    }).sort({ date: 1 });
+    }).sort({ date: 1 }).lean();
 
-    return res.json(events);
+    return res.json(events.map((event) => ({ ...event, durationMinutes: Number.isInteger(event.durationMinutes) && event.durationMinutes > 0 ? event.durationMinutes : 60 })));
   } catch (error) {
     return res.status(500).json({
       message: 'Неуспішне отримання подій',
@@ -51,7 +54,7 @@ export const getUserEvents = async (req, res) => {
 
 export const updateEvent = async (req, res) => {
   try {
-    const { title, description, date } = req.body;
+    const { title, description, date, durationMinutes } = req.body;
 
     const event = await Event.findOne({
       _id: req.params.id,
@@ -65,6 +68,9 @@ export const updateEvent = async (req, res) => {
       });
     }
 
+    if (durationMinutes !== undefined && (!Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 1)) return res.status(400).json({ message: 'Duration must be a positive integer number of minutes.' });
+
+    if (durationMinutes !== undefined) event.durationMinutes = Number(durationMinutes);
     if (title !== undefined) {
       event.title = title;
     }

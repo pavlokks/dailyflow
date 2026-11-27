@@ -34,6 +34,11 @@ const priorityOrder = { high: 1, medium: 2, low: 3 };
 const initialTaskForm = {
   deadline: '',
   description: '',
+  durationHours: '',
+  durationMinutes: '',
+  importance: '3',
+  preferredStartTime: '',
+  preferredEndTime: '',
   priority: 'medium',
   project: '',
   title: '',
@@ -249,6 +254,11 @@ const TasksModule = () => {
     setEditFormData({
       deadline: formatDateInput(task.deadline),
       description: task.description || '',
+      durationHours: task.estimatedDurationMinutes == null ? '' : String(Math.floor(task.estimatedDurationMinutes / 60)),
+      durationMinutes: task.estimatedDurationMinutes == null ? '' : String(task.estimatedDurationMinutes % 60),
+      importance: String(task.importance ?? 3),
+      preferredStartTime: task.preferredTimeWindow?.startTime || '',
+      preferredEndTime: task.preferredTimeWindow?.endTime || '',
       priority: task.priority || 'medium',
       project: getTaskProjectId(task),
       title: task.title || '',
@@ -282,12 +292,27 @@ const TasksModule = () => {
     const trimmedTitle = formData.title.trim();
     if (!trimmedTitle) return;
 
+    const duration = formData.durationHours === '' && formData.durationMinutes === ''
+      ? undefined
+      : Number(formData.durationHours || 0) * 60 + Number(formData.durationMinutes || 0);
+    if ((duration !== undefined && (!Number.isInteger(duration) || duration < 1)) ||
+      (Boolean(formData.preferredStartTime) !== Boolean(formData.preferredEndTime)) ||
+      (formData.preferredStartTime && formData.preferredStartTime >= formData.preferredEndTime)) {
+      setError('Перевірте тривалість і бажаний часовий інтервал.');
+      return;
+    }
+
     try {
       setIsCreating(true);
       setError('');
       const { data } = await api.post('/tasks', {
         deadline: formData.deadline || null,
         description: formData.description.trim(),
+        estimatedDurationMinutes: duration,
+        importance: Number(formData.importance),
+        preferredTimeWindow: formData.preferredStartTime
+          ? { startTime: formData.preferredStartTime, endTime: formData.preferredEndTime }
+          : null,
         priority: formData.priority,
         project: formData.project || null,
         title: trimmedTitle,
@@ -390,11 +415,26 @@ const TasksModule = () => {
 
     if (!editTask || !editFormData.title.trim()) return;
 
+    const duration = editFormData.durationHours === '' && editFormData.durationMinutes === ''
+      ? null
+      : Number(editFormData.durationHours || 0) * 60 + Number(editFormData.durationMinutes || 0);
+    if ((duration !== null && (!Number.isInteger(duration) || duration < 1)) ||
+      (Boolean(editFormData.preferredStartTime) !== Boolean(editFormData.preferredEndTime)) ||
+      (editFormData.preferredStartTime && editFormData.preferredStartTime >= editFormData.preferredEndTime)) {
+      setError('Перевірте тривалість і бажаний часовий інтервал.');
+      return;
+    }
+
     try {
       setError('');
       const { data } = await api.put(`/tasks/${editTask._id}`, {
         deadline: editFormData.deadline || null,
         description: editFormData.description.trim(),
+        estimatedDurationMinutes: duration,
+        importance: Number(editFormData.importance),
+        preferredTimeWindow: editFormData.preferredStartTime
+          ? { startTime: editFormData.preferredStartTime, endTime: editFormData.preferredEndTime }
+          : null,
         priority: editFormData.priority,
         project: editFormData.project || null,
         title: editFormData.title.trim(),
@@ -742,6 +782,19 @@ const TasksModule = () => {
             onChange={handleChange}
             aria-label='Дедлайн задачі'
           />
+          <label>Тривалість
+            <input name='durationHours' type='number' min='0' value={formData.durationHours} onChange={handleChange} placeholder='Години' />
+            <input name='durationMinutes' type='number' min='0' max='59' value={formData.durationMinutes} onChange={handleChange} placeholder='Хвилини' />
+          </label>
+          <label>Важливість
+            <select name='importance' value={formData.importance} onChange={handleChange}>
+              <option value='1'>1 — Найнижча</option><option value='2'>2 — Низька</option><option value='3'>3 — Звичайна</option><option value='4'>4 — Висока</option><option value='5'>5 — Найвища</option>
+            </select>
+          </label>
+          <label>Бажаний час
+            <input name='preferredStartTime' type='time' value={formData.preferredStartTime} onChange={handleChange} aria-label='Початок бажаного часу' />
+            <input name='preferredEndTime' type='time' value={formData.preferredEndTime} onChange={handleChange} aria-label='Завершення бажаного часу' />
+          </label>
         </div>
         <div className='task-form-actions'>
           <button type='submit' disabled={isCreating || !formData.title.trim()}>
@@ -970,6 +1023,8 @@ const TasksModule = () => {
                         <div className='task-meta'>
                           <span>{getTaskProjectName(task)}</span>
                           <span>{formatDeadline(task.deadline)}</span>
+                          {task.estimatedDurationMinutes != null && <span>{Math.floor(task.estimatedDurationMinutes / 60)} год {task.estimatedDurationMinutes % 60} хв</span>}
+                          <span>Важливість {task.importance ?? 3}/5</span>
                           <span className={`task-priority task-priority-${priority}`}>
                             {priorityLabels[priority]}
                           </span>
@@ -1129,6 +1184,19 @@ const TasksModule = () => {
                   onChange={handleEditChange}
                   aria-label='Дедлайн'
                 />
+                <label>Тривалість
+                  <input name='durationHours' type='number' min='0' value={editFormData.durationHours} onChange={handleEditChange} placeholder='Години' />
+                  <input name='durationMinutes' type='number' min='0' max='59' value={editFormData.durationMinutes} onChange={handleEditChange} placeholder='Хвилини' />
+                </label>
+                <label>Важливість
+                  <select name='importance' value={editFormData.importance} onChange={handleEditChange}>
+                    <option value='1'>1 — Найнижча</option><option value='2'>2 — Низька</option><option value='3'>3 — Звичайна</option><option value='4'>4 — Висока</option><option value='5'>5 — Найвища</option>
+                  </select>
+                </label>
+                <label>Бажаний час
+                  <input name='preferredStartTime' type='time' value={editFormData.preferredStartTime} onChange={handleEditChange} aria-label='Початок бажаного часу' />
+                  <input name='preferredEndTime' type='time' value={editFormData.preferredEndTime} onChange={handleEditChange} aria-label='Завершення бажаного часу' />
+                </label>
               </div>
               <div className='dashboard-modal-footer'>
                 <button className='secondary-button' type='button' onClick={closeEditTask}>

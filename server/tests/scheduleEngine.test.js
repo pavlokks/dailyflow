@@ -49,6 +49,20 @@ test('respects differing task durations and returns full slot accounting', () =>
   assert.ok(result.scheduled.every((entry) => entry.end - entry.start === entry.durationMinutes * 60_000));
 });
 
+test('availableMinutes is the full-day capacity even when planning starts later that day', () => {
+  const result = plan([task('afternoon', 60)], [], { now: new Date(`${date}T14:00:00.000Z`) });
+  assert.equal(result.scheduled[0].start.toISOString(), `${date}T14:00:00.000Z`);
+  assert.equal(result.scheduledMinutes, 60);
+  assert.equal(result.availableMinutes, 540);
+});
+
+test('availableMinutes excludes fixed events but not preserved task blockers', () => {
+  const fixed = eventAt(12, 60, 'fixed');
+  const preservedTask = { date: new Date(`${date}T09:00:00.000Z`), durationMinutes: 120 };
+  const result = plan([], [fixed, preservedTask], { capacityFixedEvents: [fixed] });
+  assert.equal(result.availableMinutes, 480);
+});
+
 test('does not schedule a task past its deadline and reports deadline conflict', () => {
   const result = plan([task('due', 120, { deadline: `${date}T10:00:00.000Z` })]);
   assert.equal(result.scheduled.length, 0);

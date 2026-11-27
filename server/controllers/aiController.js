@@ -8,6 +8,7 @@ import {
 import Event from '../models/Event.js';
 import Task from '../models/Task.js';
 import Schedule from '../models/Schedule.js';
+import { normalizeLegacyDateOnlyDeadline } from '../utils/zonedDateTime.js';
 
 const fetchWeatherSnapshot = async (user) => {
   const city = user?.city?.trim();
@@ -68,9 +69,26 @@ const fetchWeatherSnapshot = async (user) => {
   }
 };
 
+const getLocalDateKey = (date, timeZone) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
+const formatLocalClock = (value, timeZone) => new Intl.DateTimeFormat('en-GB', {
+  timeZone,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+}).format(new Date(value));
+
 const loadUserAIContext = async (user) => {
   const userId = user._id;
-  const [tasks, events] = await Promise.all([
+  const timeZone = user.timezone || 'Europe/Kyiv';
+  const now = new Date();
+  const dateKey = getLocalDateKey(now, timeZone);
+  const [tasks, events, savedSchedule] = await Promise.all([
     Task.find({
       user: userId,
       deletedAt: null,
@@ -84,28 +102,48 @@ const loadUserAIContext = async (user) => {
     })
       .sort({ date: 1 })
       .lean(),
+    Schedule.findOne({ user: userId, dateKey }).lean(),
   ]);
 
   return {
-    currentTime: new Date().toISOString(),
+    currentTime: now.toISOString(),
     events,
-    tasks,
+    tasks: tasks.map((task) => task.deadline ? {
+      ...task,
+      deadline: normalizeLegacyDateOnlyDeadline(task.deadline, timeZone),
+    } : task),
+    schedule: savedSchedule ? {
+      date: savedSchedule.dateKey,
+      timeZone: savedSchedule.timeZone,
+      entries: (savedSchedule.entries || []).map((entry) => ({
+        taskId: String(entry.taskId || ''),
+        title: entry.title,
+        status: entry.status,
+        plannedStart: entry.plannedStart,
+        plannedEnd: entry.plannedEnd,
+        actualStart: entry.actualStart,
+        actualEnd: entry.actualEnd,
+      })),
+    } : null,
     user: {
       city: user.city || '',
       name: user.name || '',
+      timezone: user.timezone || 'Europe/Kyiv',
+      workingHours: user.workingHours || { startTime: '09:00', endTime: '18:00' },
+      workingDays: user.workingDays || [1, 2, 3, 4, 5],
     },
     weather: await fetchWeatherSnapshot(user),
   };
 };
 
-const buildUserTimeContext = (body = {}) => ({
-  localTime: typeof body.localTime === 'string' ? body.localTime : '',
-  timezone: typeof body.timezone === 'string' ? body.timezone : '',
+const buildUserTimeContext = (body = {}, user = {}) => ({
+  localTime: new Date().toISOString(),
+  timezone: user.timezone || (typeof body.timezone === 'string' ? body.timezone : ''),
 });
 
 export const generateTasks = async (req, res) => {
   const { goal } = req.body;
-  const userTime = buildUserTimeContext(req.body);
+  const userTime = buildUserTimeContext(req.body, req.user);
 
   if (!goal?.trim()) {
     console.warn('[AI] POST /api/ai/generate-tasks відмовлено: ціль пропущена');
@@ -119,7 +157,14 @@ export const generateTasks = async (req, res) => {
     goalLength: goal.trim().length,
   });
 
-  const taskPlan = await generateTasksWithAI(goal, { userTime });
+  const taskPlan = await generateTasksWithAI(goal, {
+    userTime,
+    availability: {
+      timezone: req.user.timezone || 'Europe/Kyiv',
+      workingHours: req.user.workingHours || { startTime: '09:00', endTime: '18:00' },
+      workingDays: req.user.workingDays || [1, 2, 3, 4, 5],
+    },
+  });
 
   console.log('[AI] POST /api/ai/generate-tasks completed', {
     tasks: taskPlan.tasks.length,
@@ -130,7 +175,7 @@ export const generateTasks = async (req, res) => {
 
 export const generateDailySummary = async (req, res) => {
   const { weather: requestWeather = {} } = req.body;
-  const userTime = buildUserTimeContext(req.body);
+  const userTime = buildUserTimeContext(req.body, req.user);
   const context = await loadUserAIContext(req.user);
   const { events, tasks } = context;
   const weather =
@@ -146,6 +191,8 @@ export const generateDailySummary = async (req, res) => {
   const summary = await generateDailySummaryWithAI({
     events,
     tasks,
+    schedule: context.schedule,
+    availability: context.user,
     userTime,
     weather,
   });
@@ -171,9 +218,13 @@ export const explainSchedule = async (req, res) => {
   if (!saved) return res.status(404).json({ message: 'Generate a schedule for this date first.' });
   const taskIds = (saved.entries || []).map((entry) => entry.taskId).filter(Boolean);
   const tasks = await Task.find({ user: req.user._id, _id: { $in: taskIds } })
-    .select('title priority importance deadline estimatedDurationMinutes')
+    .select('title priority importance deadline estimatedDurationMinutes preferredTimeWindow')
     .lean();
-  const taskById = new Map(tasks.map((task) => [String(task._id), task]));
+  const taskById = new Map(tasks.map((task) => [String(task._id), {
+    ...task,
+    deadline: task.deadline ? normalizeLegacyDateOnlyDeadline(task.deadline, saved.timeZone || 'UTC') : task.deadline,
+  }]));
+  const timeZone = saved.timeZone || 'UTC';
   const now = new Date();
   const isOnScheduleDate = (value) => {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -185,7 +236,8 @@ export const explainSchedule = async (req, res) => {
   const unscheduled = [];
   for (const entry of saved.entries || []) {
     const task = taskById.get(String(entry.taskId)) || {};
-    const deadline = entry.deadline || task.deadline || null;
+    const deadlineValue = entry.deadline || task.deadline || null;
+    const deadline = deadlineValue ? normalizeLegacyDateOnlyDeadline(deadlineValue, saved.timeZone || 'UTC') : null;
     const item = {
       taskId: String(entry.taskId || ''),
       title: entry.title || task.title || 'Task',
@@ -193,13 +245,23 @@ export const explainSchedule = async (req, res) => {
       importance: task.importance || 3,
       deadline,
       durationMinutes: entry.durationMinutes ?? task.estimatedDurationMinutes ?? null,
+      preferredTimeWindow: task.preferredTimeWindow || null,
       rating: entry.rating ?? 0,
       scoreComponents: entry.scoreComponents || {},
     };
     if (entry.status === 'unscheduled') {
       unscheduled.push({ ...item, reason: entry.reason || 'insufficient_time' });
     } else if (['planned', 'in_progress', 'completed'].includes(entry.status) && entry.plannedStart && entry.plannedEnd) {
-      scheduled.push({ ...item, start: entry.actualStart || entry.plannedStart, end: entry.actualEnd || entry.plannedEnd, status: entry.status });
+      const start = entry.actualStart || entry.plannedStart;
+      const end = entry.actualEnd || entry.plannedEnd;
+      scheduled.push({
+        ...item,
+        start,
+        end,
+        localStart: formatLocalClock(start, timeZone),
+        localEnd: formatLocalClock(end, timeZone),
+        status: entry.status,
+      });
     }
   }
   scheduled.sort((first, second) => new Date(first.start) - new Date(second.start));
@@ -212,14 +274,14 @@ export const explainSchedule = async (req, res) => {
       .map((item) => ({ taskId: item.taskId, title: item.title, kind: 'due_today_unscheduled', deadline: item.deadline })),
   ];
   const explanation = await generateScheduleExplanationWithAI({
-    date, timeZone: saved.timeZone, scheduled, unscheduled, deadlineRisks,
+    date, timeZone, scheduled, unscheduled, deadlineRisks,
     fixedEvents: (saved.fixedEvents || []).map((event) => ({ title: event.title, start: event.start, end: event.end })),
   });
   return res.json(explanation);
 };
 
 export const generateNextAction = async (req, res) => {
-  const userTime = buildUserTimeContext(req.body);
+  const userTime = buildUserTimeContext(req.body, req.user);
   const context = await loadUserAIContext(req.user);
   const { events, tasks } = context;
 
@@ -232,6 +294,8 @@ export const generateNextAction = async (req, res) => {
   const recommendation = await generateNextActionWithAI({
     events,
     tasks,
+    schedule: context.schedule,
+    availability: context.user,
     userTime,
     weather: context.weather,
     currentTime: context.currentTime,
@@ -244,7 +308,7 @@ export const generateNextAction = async (req, res) => {
 
 export const runAssistantCommand = async (req, res) => {
   const { message } = req.body;
-  const userTime = buildUserTimeContext(req.body);
+  const userTime = buildUserTimeContext(req.body, req.user);
 
   if (!message?.trim()) {
     return res.status(400).json({
@@ -264,6 +328,7 @@ export const runAssistantCommand = async (req, res) => {
   const reply = await generateAssistantReplyWithAI({
     context: {
       ...context,
+      availability: context.user,
       userTime,
     },
     message: message.trim(),

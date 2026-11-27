@@ -1,4 +1,5 @@
 import Event from '../models/Event.js';
+import { parseUserDateTime } from '../utils/zonedDateTime.js';
 
 export const createEvent = async (req, res) => {
   try {
@@ -18,10 +19,14 @@ export const createEvent = async (req, res) => {
       });
     }
 
+    let eventDate;
+    try { eventDate = parseUserDateTime(date, req.user.timezone || 'Europe/Kyiv'); }
+    catch (error) { return res.status(400).json({ message: error.message }); }
+
     const event = await Event.create({
       title,
       description,
-      date,
+      date: eventDate,
       durationMinutes: Number(durationMinutes),
       user: req.user._id,
     });
@@ -80,7 +85,8 @@ export const updateEvent = async (req, res) => {
     }
 
     if (date !== undefined) {
-      event.date = date;
+      try { event.date = parseUserDateTime(date, req.user.timezone || 'Europe/Kyiv'); }
+      catch (error) { return res.status(400).json({ message: error.message }); }
     }
 
     const updatedEvent = await event.save();

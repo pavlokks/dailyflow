@@ -14,22 +14,33 @@ import api from '../services/api.js';
 import { getApiErrorMessage } from '../utils/errors.js';
 import { getUserStorageKey } from '../utils/userStorage.js';
 import ModuleState from './ModuleState.jsx';
+import useUserTimeZone from '../hooks/useUserTimeZone.js';
+import { formatDateInTimeZone, toDateTimeLocalInTimeZone } from '../utils/dateTime.js';
 
-const formatEventDate = (date) =>
-  new Intl.DateTimeFormat('uk-UA', {
+const formatEventDate = (date, timeZone) =>
+  formatDateInTimeZone(date, {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     month: 'short',
     year: 'numeric',
-  }).format(new Date(date));
+  }, timeZone);
 
-const formatDateTimeInput = (date) => {
-  if (!date) return '';
-
-  const parsedDate = new Date(date);
-  parsedDate.setMinutes(parsedDate.getMinutes() - parsedDate.getTimezoneOffset());
-  return parsedDate.toISOString().slice(0, 16);
+const formatEventDuration = (minutes) => {
+  const total = Math.max(1, Number(minutes) || 60);
+  const hours = Math.floor(total / 60);
+  const remainder = total % 60;
+  const plural = (value, one, few, many) => {
+    const lastTwo = value % 100;
+    const last = value % 10;
+    if (lastTwo >= 11 && lastTwo <= 14) return many;
+    if (last === 1) return one;
+    if (last >= 2 && last <= 4) return few;
+    return many;
+  };
+  if (!hours) return `${total} ${plural(total, '\u0445\u0432\u0438\u043b\u0438\u043d\u0430', '\u0445\u0432\u0438\u043b\u0438\u043d\u0438', '\u0445\u0432\u0438\u043b\u0438\u043d')}`;
+  if (!remainder) return `${hours} ${plural(hours, '\u0433\u043e\u0434\u0438\u043d\u0430', '\u0433\u043e\u0434\u0438\u043d\u0438', '\u0433\u043e\u0434\u0438\u043d')}`;
+  return `${hours} ${plural(hours, '\u0433\u043e\u0434\u0438\u043d\u0430', '\u0433\u043e\u0434\u0438\u043d\u0438', '\u0433\u043e\u0434\u0438\u043d')} ${remainder} ${plural(remainder, '\u0445\u0432\u0438\u043b\u0438\u043d\u0430', '\u0445\u0432\u0438\u043b\u0438\u043d\u0438', '\u0445\u0432\u0438\u043b\u0438\u043d')}`;
 };
 
 const notifyEventsUpdated = () => {
@@ -47,6 +58,7 @@ const readSessionFlag = (key) => {
 };
 
 const EventsModule = () => {
+  const timeZone = useUserTimeZone();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
@@ -115,7 +127,7 @@ const EventsModule = () => {
     setEditEvent(event);
     setEditTitle(event.title || '');
     setEditDescription(event.description || '');
-    setEditDate(formatDateTimeInput(event.date));
+    setEditDate(toDateTimeLocalInTimeZone(event.date, timeZone));
     setEditDurationMinutes(String(event.durationMinutes ?? 60));
   };
 
@@ -322,14 +334,17 @@ const EventsModule = () => {
           onChange={(event) => setTitle(event.target.value)}
           placeholder='Назва події'
         />
-        <input
-          type='datetime-local'
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-        />
-        <label>Тривалість (хвилини)
-          <input type='number' min='1' step='1' value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} required />
-        </label>
+        <div className='event-form-row'>
+          <label className='event-form-field'>{'\u0414\u0430\u0442\u0430 \u0442\u0430 \u0447\u0430\u0441'}
+            <input type='datetime-local' value={date} onChange={(event) => setDate(event.target.value)} required />
+          </label>
+          <label className='event-form-field'>{'\u0422\u0440\u0438\u0432\u0430\u043b\u0456\u0441\u0442\u044c'}
+            <div className='event-duration-input'>
+              <input type='number' min='1' step='1' value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} required />
+              <span>{'\u0445\u0432'}</span>
+            </div>
+          </label>
+        </div>
         <textarea
           value={description}
           onChange={(event) => setDescription(event.target.value)}
@@ -374,8 +389,12 @@ const EventsModule = () => {
           events.map((currentEvent) => (
             <div className='event-item' key={currentEvent._id}>
               <div>
-                <time dateTime={currentEvent.date}>{formatEventDate(currentEvent.date)}</time>
-                <span>{currentEvent.durationMinutes ?? 60} хв</span>
+                <div className='event-item-meta'>
+                  <div className='event-item-meta'>
+                  <time dateTime={currentEvent.date}>{formatEventDate(currentEvent.date, timeZone)}</time>
+                  <span className='event-duration-chip'>{formatEventDuration(currentEvent.durationMinutes ?? 60)}</span>
+                </div>
+                </div>
                 <h3>{currentEvent.title}</h3>
                 {currentEvent.description && <p>{currentEvent.description}</p>}
               </div>
@@ -432,7 +451,7 @@ const EventsModule = () => {
               <div className='trash-item' key={currentEvent._id}>
                 <div>
                   <strong>{currentEvent.title}</strong>
-                  <span>{formatEventDate(currentEvent.date)}</span>
+                  <span>{formatEventDate(currentEvent.date, timeZone)}</span>
                 </div>
                 <div className='trash-actions'>
                   <button type='button' onClick={() => handleRestoreEvent(currentEvent._id)}>
@@ -466,7 +485,7 @@ const EventsModule = () => {
             <div className='dashboard-modal-header'>
               <div>
                 <h2>Редагувати подію</h2>
-                <p>Оновіть назву, дату або опис події.</p>
+                <p>{'\u041e\u043d\u043e\u0432\u0456\u0442\u044c \u043d\u0430\u0437\u0432\u0443, \u0434\u0430\u0442\u0443, \u0442\u0440\u0438\u0432\u0430\u043b\u0456\u0441\u0442\u044c \u0430\u0431\u043e \u043e\u043f\u0438\u0441 \u043f\u043e\u0434\u0456\u0457.'}</p>
               </div>
               <button
                 className='modal-close-button'
@@ -485,14 +504,17 @@ const EventsModule = () => {
                 onChange={(event) => setEditTitle(event.target.value)}
                 placeholder='Назва події'
               />
-              <input
-                type='datetime-local'
-                value={editDate}
-                onChange={(event) => setEditDate(event.target.value)}
-              />
-              <label>Тривалість (хвилини)
-                <input type='number' min='1' step='1' value={editDurationMinutes} onChange={(event) => setEditDurationMinutes(event.target.value)} required />
-              </label>
+              <div className='event-form-row'>
+                <label className='event-form-field'>{'\u0414\u0430\u0442\u0430 \u0442\u0430 \u0447\u0430\u0441'}
+                  <input type='datetime-local' value={editDate} onChange={(event) => setEditDate(event.target.value)} required />
+                </label>
+                <label className='event-form-field'>{'\u0422\u0440\u0438\u0432\u0430\u043b\u0456\u0441\u0442\u044c'}
+                  <div className='event-duration-input'>
+                    <input type='number' min='1' step='1' value={editDurationMinutes} onChange={(event) => setEditDurationMinutes(event.target.value)} required />
+                    <span>{'\u0445\u0432'}</span>
+                  </div>
+                </label>
+              </div>
               <textarea
                 value={editDescription}
                 onChange={(event) => setEditDescription(event.target.value)}

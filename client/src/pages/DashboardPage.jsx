@@ -10,12 +10,14 @@ import {
   EventsOverviewWidget,
   FocusOverviewWidget,
   NewsOverviewWidget,
+  ScheduleOverviewWidget,
   TasksOverviewWidget,
   WeatherOverviewWidget,
 } from '../components/DashboardOverviewWidgets.jsx';
 import ProductivityStatsWidget from '../components/ProductivityStatsWidget.jsx';
 import api from '../services/api.js';
 import { getUserStorageKey } from '../utils/userStorage.js';
+import useUserTimeZone from '../hooks/useUserTimeZone.js';
 
 const storageKey = 'dailyflowDashboardWidgets';
 
@@ -41,6 +43,14 @@ const dashboardWidgets = [
     label: 'Підсумок дня',
     description: 'Короткий підсумок дня.',
     component: DailySummaryWidget,
+    region: 'main',
+    visible: true,
+  },
+  {
+    id: 'schedule',
+    label: 'План на сьогодні',
+    description: 'Збережений план задач і подій на поточний день.',
+    component: ScheduleOverviewWidget,
     region: 'main',
     visible: true,
   },
@@ -140,20 +150,23 @@ const getMillisecondsUntilNextMinute = () => {
   return (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
 };
 
-const formatDashboardDate = (date) => {
+const formatDashboardDate = (date, timeZone) => {
   const formattedDate = new Intl.DateTimeFormat('uk-UA', {
     day: 'numeric',
     month: 'long',
+    timeZone,
   }).format(date);
   const formattedTime = new Intl.DateTimeFormat('uk-UA', {
     hour: '2-digit',
     minute: '2-digit',
+    timeZone,
   }).format(date);
 
   return `Сьогодні, ${formattedDate} · ${formattedTime}`;
 };
 
 const DashboardPage = () => {
+  const timeZone = useUserTimeZone();
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [settings, setSettings] = useState(readSettings);
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -329,7 +342,7 @@ const DashboardPage = () => {
     <DashboardShell>
       <AppTopbar
         title={profileName ? `Привіт, ${profileName}` : 'Привіт'}
-        subtitle={formatDashboardDate(currentDate)}
+        subtitle={formatDashboardDate(currentDate, timeZone)}
         actions={
           <button className='secondary-button' type='button' onClick={() => setIsCustomizing(true)}>
             <Settings2 size={15} />

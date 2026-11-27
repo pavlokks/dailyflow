@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 const scheduleEntrySchema = new mongoose.Schema({
   taskId: { type: mongoose.Schema.Types.ObjectId, ref: 'Task' },
+  taskUpdatedAt: { type: Date, default: null },
   title: { type: String, required: true },
   status: { type: String, enum: ['planned', 'in_progress', 'completed', 'cancelled', 'unscheduled'], default: 'planned' },
   plannedStart: { type: Date, default: null },

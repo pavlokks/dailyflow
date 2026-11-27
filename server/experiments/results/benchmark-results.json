@@ -24,7 +24,7 @@
       "rating_sort",
       "full_scheduling_engine"
     ],
-    "generatedAt": "2026-11-27T19:17:15.981Z"
+    "generatedAt": "2026-11-27T19:19:59.656Z"
   },
   "results": [
     {
@@ -37,7 +37,7 @@
         "totalRatingOfScheduledTasks": 2.131968,
         "availableTimeUtilization": 0.933333,
         "overdueTasks": 2,
-        "runtimeMs": 4.4423,
+        "runtimeMs": 3.3483,
         "scheduledTasks": 7,
         "scheduledMinutes": 630,
         "availableMinutes": 675
@@ -53,7 +53,7 @@
         "totalRatingOfScheduledTasks": 2.967326,
         "availableTimeUtilization": 0.927407,
         "overdueTasks": 1,
-        "runtimeMs": 2.69,
+        "runtimeMs": 2.2696,
         "scheduledTasks": 7,
         "scheduledMinutes": 626,
         "availableMinutes": 675
@@ -69,7 +69,7 @@
         "totalRatingOfScheduledTasks": 2.260347,
         "availableTimeUtilization": 0.622222,
         "overdueTasks": 2,
-        "runtimeMs": 14.8179,
+        "runtimeMs": 10.418,
         "scheduledTasks": 6,
         "scheduledMinutes": 420,
         "availableMinutes": 675
@@ -85,7 +85,7 @@
         "totalRatingOfScheduledTasks": 3.934711,
         "availableTimeUtilization": 0.983704,
         "overdueTasks": 5,
-        "runtimeMs": 3.0776,
+        "runtimeMs": 4.2814,
         "scheduledTasks": 7,
         "scheduledMinutes": 664,
         "availableMinutes": 675
@@ -101,7 +101,7 @@
         "totalRatingOfScheduledTasks": 4.85875,
         "availableTimeUtilization": 0.96,
         "overdueTasks": 4,
-        "runtimeMs": 3.3792,
+        "runtimeMs": 7.1134,
         "scheduledTasks": 7,
         "scheduledMinutes": 648,
         "availableMinutes": 675
@@ -117,7 +117,7 @@
         "totalRatingOfScheduledTasks": 4.802581,
         "availableTimeUtilization": 0.853333,
         "overdueTasks": 4,
-        "runtimeMs": 16.5023,
+        "runtimeMs": 18.0277,
         "scheduledTasks": 9,
         "scheduledMinutes": 576,
         "availableMinutes": 675
@@ -133,7 +133,7 @@
         "totalRatingOfScheduledTasks": 4.862199,
         "availableTimeUtilization": 0.980741,
         "overdueTasks": 5,
-        "runtimeMs": 4.0705,
+        "runtimeMs": 4.2404,
         "scheduledTasks": 9,
         "scheduledMinutes": 662,
         "availableMinutes": 675
@@ -149,7 +149,7 @@
         "totalRatingOfScheduledTasks": 6.654491,
         "availableTimeUtilization": 0.983704,
         "overdueTasks": 4,
-        "runtimeMs": 4.0844,
+        "runtimeMs": 4.4652,
         "scheduledTasks": 9,
         "scheduledMinutes": 664,
         "availableMinutes": 675
@@ -165,7 +165,7 @@
         "totalRatingOfScheduledTasks": 7.789329,
         "availableTimeUtilization": 0.90963,
         "overdueTasks": 4,
-        "runtimeMs": 22.5838,
+        "runtimeMs": 26.0429,
         "scheduledTasks": 14,
         "scheduledMinutes": 614,
         "availableMinutes": 675
@@ -181,7 +181,7 @@
         "totalRatingOfScheduledTasks": 4.482373,
         "availableTimeUtilization": 0.986667,
         "overdueTasks": 10,
-        "runtimeMs": 7.257,
+        "runtimeMs": 8.2023,
         "scheduledTasks": 8,
         "scheduledMinutes": 666,
         "availableMinutes": 675
@@ -197,7 +197,7 @@
         "totalRatingOfScheduledTasks": 6.946319,
         "availableTimeUtilization": 0.986667,
         "overdueTasks": 8,
-        "runtimeMs": 6.4806,
+        "runtimeMs": 9.8851,
         "scheduledTasks": 9,
         "scheduledMinutes": 666,
         "availableMinutes": 675
@@ -213,7 +213,7 @@
         "totalRatingOfScheduledTasks": 8.856609,
         "availableTimeUtilization": 0.915556,
         "overdueTasks": 9,
-        "runtimeMs": 36.9629,
+        "runtimeMs": 44.4995,
         "scheduledTasks": 17,
         "scheduledMinutes": 618,
         "availableMinutes": 675
@@ -229,7 +229,7 @@
         "totalRatingOfScheduledTasks": 7.496042,
         "availableTimeUtilization": 0.991111,
         "overdueTasks": 29,
-        "runtimeMs": 16.3075,
+        "runtimeMs": 18.4765,
         "scheduledTasks": 12,
         "scheduledMinutes": 669,
         "availableMinutes": 675
@@ -245,7 +245,7 @@
         "totalRatingOfScheduledTasks": 6.460613,
         "availableTimeUtilization": 0.994074,
         "overdueTasks": 28,
-        "runtimeMs": 16.0237,
+        "runtimeMs": 22.0591,
         "scheduledTasks": 8,
         "scheduledMinutes": 671,
         "availableMinutes": 675
@@ -261,7 +261,7 @@
         "totalRatingOfScheduledTasks": 13.569537,
         "availableTimeUtilization": 0.943704,
         "overdueTasks": 28,
-        "runtimeMs": 87.156,
+        "runtimeMs": 110.9314,
         "scheduledTasks": 24,
         "scheduledMinutes": 637,
         "availableMinutes": 675
@@ -277,7 +277,7 @@
         "totalRatingOfScheduledTasks": 6.461169,
         "availableTimeUtilization": 0.982222,
         "overdueTasks": 48,
-        "runtimeMs": 34.0908,
+        "runtimeMs": 40.1892,
         "scheduledTasks": 11,
         "scheduledMinutes": 663,
         "availableMinutes": 675
@@ -293,7 +293,7 @@
         "totalRatingOfScheduledTasks": 6.798646,
         "availableTimeUtilization": 0.991111,
         "overdueTasks": 46,
-        "runtimeMs": 34.2377,
+        "runtimeMs": 37.5533,
         "scheduledTasks": 8,
         "scheduledMinutes": 669,
         "availableMinutes": 675
@@ -309,7 +309,7 @@
         "totalRatingOfScheduledTasks": 18.290602,
         "availableTimeUtilization": 0.979259,
         "overdueTasks": 43,
-        "runtimeMs": 176.4893,
+        "runtimeMs": 172.7338,
         "scheduledTasks": 30,
         "scheduledMinutes": 661,
         "availableMinutes": 675
@@ -325,7 +325,7 @@
         "totalRatingOfScheduledTasks": 2.097361,
         "availableTimeUtilization": 0.742857,
         "overdueTasks": 0,
-        "runtimeMs": 1.5326,
+        "runtimeMs": 1.5791,
         "scheduledTasks": 3,
         "scheduledMinutes": 156,
         "availableMinutes": 210
@@ -341,7 +341,7 @@
         "totalRatingOfScheduledTasks": 2.097361,
         "availableTimeUtilization": 0.742857,
         "overdueTasks": 0,
-        "runtimeMs": 1.507,
+        "runtimeMs": 1.5502,
         "scheduledTasks": 3,
         "scheduledMinutes": 156,
         "availableMinutes": 210
@@ -357,7 +357,7 @@
         "totalRatingOfScheduledTasks": 2.097361,
         "availableTimeUtilization": 0.742857,
         "overdueTasks": 0,
-        "runtimeMs": 5.5015,
+        "runtimeMs": 6.3548,
         "scheduledTasks": 3,
         "scheduledMinutes": 156,
         "availableMinutes": 210
@@ -373,7 +373,7 @@
         "totalRatingOfScheduledTasks": 2.085532,
         "availableTimeUtilization": 0.904762,
         "overdueTasks": 0,
-        "runtimeMs": 2.937,
+        "runtimeMs": 3.0894,
         "scheduledTasks": 3,
         "scheduledMinutes": 190,
         "availableMinutes": 210
@@ -389,7 +389,7 @@
         "totalRatingOfScheduledTasks": 2.094722,
         "availableTimeUtilization": 0.914286,
         "overdueTasks": 0,
-        "runtimeMs": 3.3349,
+        "runtimeMs": 3.0166,
         "scheduledTasks": 3,
         "scheduledMinutes": 192,
         "availableMinutes": 210
@@ -405,7 +405,7 @@
         "totalRatingOfScheduledTasks": 2.085532,
         "availableTimeUtilization": 0.904762,
         "overdueTasks": 0,
-        "runtimeMs": 13.5601,
+        "runtimeMs": 12.7409,
         "scheduledTasks": 3,
         "scheduledMinutes": 190,
         "availableMinutes": 210
@@ -421,7 +421,7 @@
         "totalRatingOfScheduledTasks": 1.002153,
         "availableTimeUtilization": 0.942857,
         "overdueTasks": 5,
-        "runtimeMs": 3.6179,
+        "runtimeMs": 3.7554,
         "scheduledTasks": 2,
         "scheduledMinutes": 198,
         "availableMinutes": 210
@@ -437,7 +437,7 @@
         "totalRatingOfScheduledTasks": 2.238345,
         "availableTimeUtilization": 0.947619,
         "overdueTasks": 5,
-        "runtimeMs": 3.6659,
+        "runtimeMs": 3.7728,
         "scheduledTasks": 3,
         "scheduledMinutes": 199,
         "availableMinutes": 210
@@ -453,7 +453,7 @@
         "totalRatingOfScheduledTasks": 2.943125,
         "availableTimeUtilization": 0.880952,
         "overdueTasks": 4,
-        "runtimeMs": 15.768,
+        "runtimeMs": 16.4401,
         "scheduledTasks": 5,
         "scheduledMinutes": 185,
         "availableMinutes": 210
@@ -469,7 +469,7 @@
         "totalRatingOfScheduledTasks": 2.507789,
         "availableTimeUtilization": 0.938095,
         "overdueTasks": 2,
-        "runtimeMs": 7.9598,
+        "runtimeMs": 8.3534,
         "scheduledTasks": 4,
         "scheduledMinutes": 197,
         "availableMinutes": 210
@@ -485,7 +485,7 @@
         "totalRatingOfScheduledTasks": 3.97441,
         "availableTimeUtilization": 0.985714,
         "overdueTasks": 2,
-        "runtimeMs": 8.2012,
+        "runtimeMs": 8.5059,
         "scheduledTasks": 6,
         "scheduledMinutes": 207,
         "availableMinutes": 210
@@ -501,7 +501,7 @@
         "totalRatingOfScheduledTasks": 4.429086,
         "availableTimeUtilization": 0.97619,
         "overdueTasks": 2,
-        "runtimeMs": 40.0066,
+        "runtimeMs": 41.3163,
         "scheduledTasks": 8,
         "scheduledMinutes": 205,
         "availableMinutes": 210
@@ -517,7 +517,7 @@
         "totalRatingOfScheduledTasks": 2.777303,
         "availableTimeUtilization": 0.919048,
         "overdueTasks": 16,
-        "runtimeMs": 16.2637,
+        "runtimeMs": 18.0745,
         "scheduledTasks": 5,
         "scheduledMinutes": 193,
         "availableMinutes": 210
@@ -533,7 +533,7 @@
         "totalRatingOfScheduledTasks": 3.771389,
         "availableTimeUtilization": 0.971429,
         "overdueTasks": 14,
-        "runtimeMs": 17.1527,
+        "runtimeMs": 18.5863,
         "scheduledTasks": 5,
         "scheduledMinutes": 204,
         "availableMinutes": 210
@@ -549,7 +549,7 @@
         "totalRatingOfScheduledTasks": 5.852662,
         "availableTimeUtilization": 0.919048,
         "overdueTasks": 14,
-        "runtimeMs": 97.762,
+        "runtimeMs": 88.6274,
         "scheduledTasks": 10,
         "scheduledMinutes": 193,
         "availableMinutes": 210
@@ -565,7 +565,7 @@
         "totalRatingOfScheduledTasks": 3.225324,
         "availableTimeUtilization": 0.947619,
         "overdueTasks": 20,
-        "runtimeMs": 32.7106,
+        "runtimeMs": 33.1897,
         "scheduledTasks": 5,
         "scheduledMinutes": 199,
         "availableMinutes": 210
@@ -581,7 +581,7 @@
         "totalRatingOfScheduledTasks": 2.713634,
         "availableTimeUtilization": 0.92381,
         "overdueTasks": 21,
-        "runtimeMs": 27.8684,
+        "runtimeMs": 32.0465,
         "scheduledTasks": 3,
         "scheduledMinutes": 194,
         "availableMinutes": 210
@@ -597,7 +597,7 @@
         "totalRatingOfScheduledTasks": 6.174688,
         "availableTimeUtilization": 0.909524,
         "overdueTasks": 18,
-        "runtimeMs": 122.2169,
+        "runtimeMs": 141.5434,
         "scheduledTasks": 10,
         "scheduledMinutes": 191,
         "availableMinutes": 210
@@ -613,7 +613,7 @@
         "totalRatingOfScheduledTasks": 1.20934,
         "availableTimeUtilization": 0.336842,
         "overdueTasks": 0,
-        "runtimeMs": 0.9628,
+        "runtimeMs": 1.1257,
         "scheduledTasks": 3,
         "scheduledMinutes": 96,
         "availableMinutes": 285
@@ -629,7 +629,7 @@
         "totalRatingOfScheduledTasks": 1.20934,
         "availableTimeUtilization": 0.336842,
         "overdueTasks": 0,
-        "runtimeMs": 1.0221,
+        "runtimeMs": 1.0832,
         "scheduledTasks": 3,
         "scheduledMinutes": 96,
         "availableMinutes": 285
@@ -645,7 +645,7 @@
         "totalRatingOfScheduledTasks": 1.20934,
         "availableTimeUtilization": 0.336842,
         "overdueTasks": 0,
-        "runtimeMs": 3.7139,
+        "runtimeMs": 6.0207,
         "scheduledTasks": 3,
         "scheduledMinutes": 96,
         "availableMinutes": 285
@@ -661,7 +661,7 @@
         "totalRatingOfScheduledTasks": 2.106782,
         "availableTimeUtilization": 0.670175,
         "overdueTasks": 4,
-        "runtimeMs": 2.2279,
+        "runtimeMs": 2.1367,
         "scheduledTasks": 5,
         "scheduledMinutes": 191,
         "availableMinutes": 285
@@ -677,7 +677,7 @@
         "totalRatingOfScheduledTasks": 2.106782,
         "availableTimeUtilization": 0.670175,
         "overdueTasks": 4,
-        "runtimeMs": 1.9241,
+        "runtimeMs": 2.21,
         "scheduledTasks": 5,
         "scheduledMinutes": 191,
         "availableMinutes": 285
@@ -693,7 +693,7 @@
         "totalRatingOfScheduledTasks": 2.106782,
         "availableTimeUtilization": 0.670175,
         "overdueTasks": 4,
-        "runtimeMs": 10.9234,
+        "runtimeMs": 10.6213,
         "scheduledTasks": 5,
         "scheduledMinutes": 191,
         "availableMinutes": 285
@@ -709,7 +709,7 @@
         "totalRatingOfScheduledTasks": 4.860995,
         "availableTimeUtilization": 0.891228,
         "overdueTasks": 6,
-        "runtimeMs": 2.4253,
+        "runtimeMs": 2.7395,
         "scheduledTasks": 11,
         "scheduledMinutes": 254,
         "availableMinutes": 285
@@ -725,7 +725,7 @@
         "totalRatingOfScheduledTasks": 4.682558,
         "availableTimeUtilization": 0.838596,
         "overdueTasks": 5,
-        "runtimeMs": 2.3852,
+        "runtimeMs": 2.6464,
         "scheduledTasks": 8,
         "scheduledMinutes": 239,
         "availableMinutes": 285
@@ -741,7 +741,7 @@
         "totalRatingOfScheduledTasks": 4.81265,
         "availableTimeUtilization": 0.782456,
         "overdueTasks": 5,
-        "runtimeMs": 13.186,
+        "runtimeMs": 13.2927,
         "scheduledTasks": 10,
         "scheduledMinutes": 223,
         "availableMinutes": 285
@@ -757,7 +757,7 @@
         "totalRatingOfScheduledTasks": 4.579097,
         "availableTimeUtilization": 0.845614,
         "overdueTasks": 9,
-        "runtimeMs": 4.0653,
+        "runtimeMs": 4.1409,
         "scheduledTasks": 9,
         "scheduledMinutes": 241,
         "availableMinutes": 285
@@ -773,7 +773,7 @@
         "totalRatingOfScheduledTasks": 5.717778,
         "availableTimeUtilization": 0.85614,
         "overdueTasks": 8,
-        "runtimeMs": 4.421,
+        "runtimeMs": 4.1523,
         "scheduledTasks": 9,
         "scheduledMinutes": 244,
         "availableMinutes": 285
@@ -789,7 +789,7 @@
         "totalRatingOfScheduledTasks": 5.484062,
         "availableTimeUtilization": 0.789474,
         "overdueTasks": 8,
-        "runtimeMs": 20.4509,
+        "runtimeMs": 19.9222,
         "scheduledTasks": 9,
         "scheduledMinutes": 225,
         "availableMinutes": 285
@@ -805,7 +805,7 @@
         "totalRatingOfScheduledTasks": 4.368808,
         "availableTimeUtilization": 0.877193,
         "overdueTasks": 24,
-        "runtimeMs": 9.771,
+        "runtimeMs": 10.8865,
         "scheduledTasks": 8,
         "scheduledMinutes": 250,
         "availableMinutes": 285
@@ -821,7 +821,7 @@
         "totalRatingOfScheduledTasks": 5.50728,
         "availableTimeUtilization": 0.866667,
         "overdueTasks": 20,
-        "runtimeMs": 9.7623,
+        "runtimeMs": 10.197,
         "scheduledTasks": 8,
         "scheduledMinutes": 247,
         "availableMinutes": 285
@@ -837,7 +837,7 @@
         "totalRatingOfScheduledTasks": 6.162604,
         "availableTimeUtilization": 0.796491,
         "overdueTasks": 22,
-        "runtimeMs": 54.8006,
+        "runtimeMs": 57.776,
         "scheduledTasks": 11,
         "scheduledMinutes": 227,
         "availableMinutes": 285
@@ -853,7 +853,7 @@
         "totalRatingOfScheduledTasks": 6.151134,
         "availableTimeUtilization": 0.866667,
         "overdueTasks": 58,
-        "runtimeMs": 20.239,
+        "runtimeMs": 23.5287,
         "scheduledTasks": 9,
         "scheduledMinutes": 247,
         "availableMinutes": 285
@@ -869,7 +869,7 @@
         "totalRatingOfScheduledTasks": 7.001921,
         "availableTimeUtilization": 0.835088,
         "overdueTasks": 58,
-        "runtimeMs": 20.5849,
+        "runtimeMs": 22.6956,
         "scheduledTasks": 9,
         "scheduledMinutes": 238,
         "availableMinutes": 285
@@ -885,7 +885,7 @@
         "totalRatingOfScheduledTasks": 8.455428,
         "availableTimeUtilization": 0.866667,
         "overdueTasks": 57,
-        "runtimeMs": 108.2793,
+        "runtimeMs": 127.9721,
         "scheduledTasks": 13,
         "scheduledMinutes": 247,
         "availableMinutes": 285
@@ -901,7 +901,7 @@
         "totalRatingOfScheduledTasks": 1.496586,
         "availableTimeUtilization": 0.287037,
         "overdueTasks": 8,
-        "runtimeMs": 0.8554,
+        "runtimeMs": 0.9081,
         "scheduledTasks": 2,
         "scheduledMinutes": 155,
         "availableMinutes": 540
@@ -917,7 +917,7 @@
         "totalRatingOfScheduledTasks": 2.331887,
         "availableTimeUtilization": 0.37963,
         "overdueTasks": 7,
-        "runtimeMs": 0.8561,
+        "runtimeMs": 0.9323,
         "scheduledTasks": 3,
         "scheduledMinutes": 205,
         "availableMinutes": 540
@@ -933,7 +933,7 @@
         "totalRatingOfScheduledTasks": 2.172141,
         "availableTimeUtilization": 0.331481,
         "overdueTasks": 7,
-        "runtimeMs": 3.0465,
+        "runtimeMs": 3.5168,
         "scheduledTasks": 3,
         "scheduledMinutes": 179,
         "availableMinutes": 540
@@ -949,7 +949,7 @@
         "totalRatingOfScheduledTasks": 2.438206,
         "availableTimeUtilization": 0.412963,
         "overdueTasks": 21,
-        "runtimeMs": 1.3774,
+        "runtimeMs": 1.5468,
         "scheduledTasks": 4,
         "scheduledMinutes": 223,
         "availableMinutes": 540
@@ -965,7 +965,7 @@
         "totalRatingOfScheduledTasks": 3.028866,
         "availableTimeUtilization": 0.485185,
         "overdueTasks": 20,
-        "runtimeMs": 1.4827,
+        "runtimeMs": 1.8035,
         "scheduledTasks": 5,
         "scheduledMinutes": 262,
         "availableMinutes": 540
@@ -981,7 +981,7 @@
         "totalRatingOfScheduledTasks": 2.9536,
         "availableTimeUtilization": 0.32037,
         "overdueTasks": 20,
-        "runtimeMs": 5.6853,
+        "runtimeMs": 7.3061,
         "scheduledTasks": 5,
         "scheduledMinutes": 173,
         "availableMinutes": 540
@@ -997,7 +997,7 @@
         "totalRatingOfScheduledTasks": 3.576493,
         "availableTimeUtilization": 0.494444,
         "overdueTasks": 45,
-        "runtimeMs": 3.1048,
+        "runtimeMs": 4.0673,
         "scheduledTasks": 5,
         "scheduledMinutes": 267,
         "availableMinutes": 540
@@ -1013,7 +1013,7 @@
         "totalRatingOfScheduledTasks": 4.63213,
         "availableTimeUtilization": 0.496296,
         "overdueTasks": 44,
-        "runtimeMs": 3.1832,
+        "runtimeMs": 3.2842,
         "scheduledTasks": 6,
         "scheduledMinutes": 268,
         "availableMinutes": 540
@@ -1029,7 +1029,7 @@
         "totalRatingOfScheduledTasks": 5.138414,
         "availableTimeUtilization": 0.401852,
         "overdueTasks": 43,
-        "runtimeMs": 15.8791,
+        "runtimeMs": 16.8565,
         "scheduledTasks": 7,
         "scheduledMinutes": 217,
         "availableMinutes": 540
@@ -1045,7 +1045,7 @@
         "totalRatingOfScheduledTasks": 2.303264,
         "availableTimeUtilization": 0.455556,
         "overdueTasks": 97,
-        "runtimeMs": 5.3299,
+        "runtimeMs": 5.3273,
         "scheduledTasks": 3,
         "scheduledMinutes": 246,
         "availableMinutes": 540
@@ -1061,7 +1061,7 @@
         "totalRatingOfScheduledTasks": 2.504942,
         "availableTimeUtilization": 0.446296,
         "overdueTasks": 97,
-        "runtimeMs": 5.0847,
+        "runtimeMs": 4.8552,
         "scheduledTasks": 3,
         "scheduledMinutes": 241,
         "availableMinutes": 540
@@ -1077,7 +1077,7 @@
         "totalRatingOfScheduledTasks": 5.649074,
         "availableTimeUtilization": 0.407407,
         "overdueTasks": 92,
-        "runtimeMs": 26.5149,
+        "runtimeMs": 26.8381,
         "scheduledTasks": 8,
         "scheduledMinutes": 220,
         "availableMinutes": 540
@@ -1093,7 +1093,7 @@
         "totalRatingOfScheduledTasks": 4.880706,
         "availableTimeUtilization": 0.47963,
         "overdueTasks": 243,
-        "runtimeMs": 13.8346,
+        "runtimeMs": 12.7717,
         "scheduledTasks": 7,
         "scheduledMinutes": 259,
         "availableMinutes": 540
@@ -1109,7 +1109,7 @@
         "totalRatingOfScheduledTasks": 4.638299,
         "availableTimeUtilization": 0.494444,
         "overdueTasks": 245,
-        "runtimeMs": 12.0247,
+        "runtimeMs": 11.9157,
         "scheduledTasks": 5,
         "scheduledMinutes": 267,
         "availableMinutes": 540
@@ -1125,7 +1125,7 @@
         "totalRatingOfScheduledTasks": 8.580139,
         "availableTimeUtilization": 0.466667,
         "overdueTasks": 238,
-        "runtimeMs": 62.0644,
+        "runtimeMs": 60.1374,
         "scheduledTasks": 12,
         "scheduledMinutes": 252,
         "availableMinutes": 540
@@ -1141,7 +1141,7 @@
         "totalRatingOfScheduledTasks": 3.152025,
         "availableTimeUtilization": 0.490741,
         "overdueTasks": 496,
-        "runtimeMs": 21.9852,
+        "runtimeMs": 23.3708,
         "scheduledTasks": 4,
         "scheduledMinutes": 265,
         "availableMinutes": 540
@@ -1157,7 +1157,7 @@
         "totalRatingOfScheduledTasks": 4.455046,
         "availableTimeUtilization": 0.496296,
         "overdueTasks": 495,
-        "runtimeMs": 22.7383,
+        "runtimeMs": 23.2073,
         "scheduledTasks": 5,
         "scheduledMinutes": 268,
         "availableMinutes": 540
@@ -1173,7 +1173,7 @@
         "totalRatingOfScheduledTasks": 8.964954,
         "availableTimeUtilization": 0.437037,
         "overdueTasks": 488,
-        "runtimeMs": 116.9175,
+        "runtimeMs": 128.6974,
         "scheduledTasks": 12,
         "scheduledMinutes": 236,
         "availableMinutes": 540
@@ -1189,7 +1189,7 @@
         "totalRatingOfScheduledTasks": 2.50588,
         "availableTimeUtilization": 0.874074,
         "overdueTasks": 1,
-        "runtimeMs": 0.93,
+        "runtimeMs": 0.9776,
         "scheduledTasks": 5,
         "scheduledMinutes": 472,
         "availableMinutes": 540
@@ -1205,7 +1205,7 @@
         "totalRatingOfScheduledTasks": 3.005278,
         "availableTimeUtilization": 0.933333,
         "overdueTasks": 0,
-        "runtimeMs": 0.9744,
+        "runtimeMs": 0.9835,
         "scheduledTasks": 5,
         "scheduledMinutes": 504,
         "availableMinutes": 540
@@ -1221,7 +1221,7 @@
         "totalRatingOfScheduledTasks": 2.296887,
         "availableTimeUtilization": 0.646296,
         "overdueTasks": 1,
-        "runtimeMs": 3.7259,
+        "runtimeMs": 3.9216,
         "scheduledTasks": 4,
         "scheduledMinutes": 349,
         "availableMinutes": 540
@@ -1237,7 +1237,7 @@
         "totalRatingOfScheduledTasks": 4.407593,
         "availableTimeUtilization": 0.998148,
         "overdueTasks": 3,
-        "runtimeMs": 1.4598,
+        "runtimeMs": 1.5296,
         "scheduledTasks": 8,
         "scheduledMinutes": 539,
         "availableMinutes": 540
@@ -1253,7 +1253,7 @@
         "totalRatingOfScheduledTasks": 3.761134,
         "availableTimeUtilization": 0.97963,
         "overdueTasks": 3,
-        "runtimeMs": 1.6164,
+        "runtimeMs": 1.52,
         "scheduledTasks": 6,
         "scheduledMinutes": 529,
         "availableMinutes": 540
@@ -1269,7 +1269,7 @@
         "totalRatingOfScheduledTasks": 5.321898,
         "availableTimeUtilization": 0.9,
         "overdueTasks": 2,
-        "runtimeMs": 6.7761,
+        "runtimeMs": 8.1625,
         "scheduledTasks": 11,
         "scheduledMinutes": 486,
         "availableMinutes": 540
@@ -1285,7 +1285,7 @@
         "totalRatingOfScheduledTasks": 3.346678,
         "availableTimeUtilization": 0.968519,
         "overdueTasks": 8,
-        "runtimeMs": 2.512,
+        "runtimeMs": 2.6679,
         "scheduledTasks": 6,
         "scheduledMinutes": 523,
         "availableMinutes": 540
@@ -1301,7 +1301,7 @@
         "totalRatingOfScheduledTasks": 3.820926,
         "availableTimeUtilization": 0.97037,
         "overdueTasks": 7,
-        "runtimeMs": 2.5807,
+        "runtimeMs": 2.8558,
         "scheduledTasks": 5,
         "scheduledMinutes": 524,
         "availableMinutes": 540
@@ -1317,7 +1317,7 @@
         "totalRatingOfScheduledTasks": 5.599074,
         "availableTimeUtilization": 0.851852,
         "overdueTasks": 6,
-        "runtimeMs": 14.7525,
+        "runtimeMs": 13.7276,
         "scheduledTasks": 10,
         "scheduledMinutes": 460,
         "availableMinutes": 540
@@ -1333,7 +1333,7 @@
         "totalRatingOfScheduledTasks": 5.408264,
         "availableTimeUtilization": 0.97037,
         "overdueTasks": 5,
-        "runtimeMs": 5.1035,
+        "runtimeMs": 4.8203,
         "scheduledTasks": 9,
         "scheduledMinutes": 524,
         "availableMinutes": 540
@@ -1349,7 +1349,7 @@
         "totalRatingOfScheduledTasks": 7.38625,
         "availableTimeUtilization": 1,
         "overdueTasks": 4,
-        "runtimeMs": 4.8536,
+        "runtimeMs": 5.8566,
         "scheduledTasks": 10,
         "scheduledMinutes": 540,
         "availableMinutes": 540
@@ -1365,7 +1365,7 @@
         "totalRatingOfScheduledTasks": 9.805,
         "availableTimeUtilization": 0.927778,
         "overdueTasks": 6,
-        "runtimeMs": 22.1712,
+        "runtimeMs": 24.5922,
         "scheduledTasks": 17,
         "scheduledMinutes": 501,
         "availableMinutes": 540
@@ -1381,7 +1381,7 @@
         "totalRatingOfScheduledTasks": 5.001921,
         "availableTimeUtilization": 0.981481,
         "overdueTasks": 32,
-        "runtimeMs": 12.0403,
+        "runtimeMs": 11.6513,
         "scheduledTasks": 8,
         "scheduledMinutes": 530,
         "availableMinutes": 540
@@ -1397,7 +1397,7 @@
         "totalRatingOfScheduledTasks": 4.736238,
         "availableTimeUtilization": 0.987037,
         "overdueTasks": 31,
-        "runtimeMs": 12.3071,
+        "runtimeMs": 11.9179,
         "scheduledTasks": 6,
         "scheduledMinutes": 533,
         "availableMinutes": 540
@@ -1413,7 +1413,7 @@
         "totalRatingOfScheduledTasks": 12.6,
         "availableTimeUtilization": 0.916667,
         "overdueTasks": 31,
-        "runtimeMs": 59.1411,
+        "runtimeMs": 64.1848,
         "scheduledTasks": 23,
         "scheduledMinutes": 495,
         "availableMinutes": 540
@@ -1429,7 +1429,7 @@
         "totalRatingOfScheduledTasks": 3.718981,
         "availableTimeUtilization": 0.981481,
         "overdueTasks": 35,
-        "runtimeMs": 24.1766,
+        "runtimeMs": 22.3723,
         "scheduledTasks": 7,
         "scheduledMinutes": 530,
         "availableMinutes": 540
@@ -1445,7 +1445,7 @@
         "totalRatingOfScheduledTasks": 6.696528,
         "availableTimeUtilization": 1,
         "overdueTasks": 34,
-        "runtimeMs": 22.9185,
+        "runtimeMs": 23.6942,
         "scheduledTasks": 8,
         "scheduledMinutes": 540,
         "availableMinutes": 540
@@ -1461,7 +1461,7 @@
         "totalRatingOfScheduledTasks": 13.954248,
         "availableTimeUtilization": 0.957407,
         "overdueTasks": 35,
-        "runtimeMs": 139.5654,
+        "runtimeMs": 135.8018,
         "scheduledTasks": 25,
         "scheduledMinutes": 517,
         "availableMinutes": 540

@@ -5,19 +5,24 @@ import api from '../services/api.js';
 import { getClientAIContext, getClientLocalTimeParts } from '../utils/aiContext.js';
 import { getUserStorageKey } from '../utils/userStorage.js';
 import ModuleState from './ModuleState.jsx';
+import useUserTimeZone from '../hooks/useUserTimeZone.js';
+import { getDateKeyInTimeZone } from '../utils/dateTime.js';
 
 const cacheKey = 'dailyflowAiNextActionCache';
 const autoRefreshDelay = 2500;
 const nextActionRequestPromises = new Map();
 
-const buildContextSignature = ({ events, tasks }) => {
-  const localTimeParts = getClientLocalTimeParts();
+const buildContextSignature = ({ events, tasks, schedule }, timeZone) => {
+  const localTimeParts = getClientLocalTimeParts(timeZone);
   const taskSignature = tasks
     .map((task) => ({
       completed: Boolean(task.completed),
       deadline: task.deadline || null,
+      estimatedDurationMinutes: task.estimatedDurationMinutes ?? null,
+      importance: task.importance ?? 3,
       id: task._id,
       priority: task.priority || 'medium',
+      preferredTimeWindow: task.preferredTimeWindow || null,
       title: task.title,
     }))
     .sort((firstTask, secondTask) => String(firstTask.id).localeCompare(String(secondTask.id)));
@@ -25,6 +30,7 @@ const buildContextSignature = ({ events, tasks }) => {
   const eventSignature = events
     .map((event) => ({
       date: event.date,
+      durationMinutes: event.durationMinutes ?? 60,
       id: event._id,
       title: event.title,
     }))
@@ -32,6 +38,12 @@ const buildContextSignature = ({ events, tasks }) => {
 
   return JSON.stringify({
     events: eventSignature,
+    schedule: schedule ? {
+      date: schedule.date,
+      timeZone: schedule.timeZone,
+      revisions: schedule.revisions,
+      scheduled: schedule.scheduled.map((entry) => ({ taskId: entry.taskId, start: entry.start, status: entry.status })),
+    } : null,
     tasks: taskSignature,
     userTime: {
       hour: localTimeParts.hour,
@@ -52,23 +64,28 @@ const writeCache = (value) => {
   localStorage.setItem(getUserStorageKey(cacheKey), JSON.stringify(value));
 };
 
-const loadContext = async () => {
-  const [tasksResponse, eventsResponse] = await Promise.all([
+const loadContext = async (timeZone) => {
+  const [tasksResponse, eventsResponse, scheduleResponse] = await Promise.all([
     api.get('/tasks'),
     api.get('/events'),
+    api.get(`/schedules/${getDateKeyInTimeZone(new Date(), timeZone)}`).catch((error) => {
+      if (error?.response?.status === 404) return { data: null };
+      throw error;
+    }),
   ]);
 
   return {
     events: eventsResponse.data,
     tasks: tasksResponse.data,
+    schedule: scheduleResponse.data?.schedule || null,
   };
 };
 
-const runSingleRequest = async () => {
+const runSingleRequest = async (timeZone) => {
   const requestKey = getUserStorageKey(cacheKey);
 
   if (!nextActionRequestPromises.has(requestKey)) {
-    const requestPromise = api.post('/ai/next-action', getClientAIContext()).finally(() => {
+    const requestPromise = api.post('/ai/next-action', getClientAIContext(timeZone)).finally(() => {
       nextActionRequestPromises.delete(requestKey);
     });
 
@@ -78,7 +95,7 @@ const runSingleRequest = async () => {
   return nextActionRequestPromises.get(requestKey);
 };
 
-const formatUpdatedAt = (date) => {
+const formatUpdatedAt = (date, timeZone) => {
   if (!date) return 'Ще не оновлювалось';
 
   return new Intl.DateTimeFormat('uk-UA', {
@@ -86,10 +103,12 @@ const formatUpdatedAt = (date) => {
     hour: '2-digit',
     minute: '2-digit',
     month: 'short',
+    timeZone,
   }).format(new Date(date));
 };
 
 const AINextActionWidget = () => {
+  const timeZone = useUserTimeZone();
   const [recommendation, setRecommendation] = useState(() => readCache());
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(() => !readCache());
@@ -105,8 +124,8 @@ const AINextActionWidget = () => {
         setIsLoading(!cachedRecommendation || !initial);
       }
 
-      const context = await loadContext();
-      const signature = buildContextSignature(context);
+      const context = await loadContext(timeZone);
+      const signature = buildContextSignature(context, timeZone);
 
       if (initial && cachedRecommendation?.signature === signature) {
         if (isMountedRef.current) {
@@ -116,7 +135,7 @@ const AINextActionWidget = () => {
         return;
       }
 
-      const { data } = await runSingleRequest();
+      const { data } = await runSingleRequest(timeZone);
       const nextValue = {
         ...data,
         signature,
@@ -137,7 +156,7 @@ const AINextActionWidget = () => {
         setIsLoading(false);
       }
     }
-  }, []);
+  }, [timeZone]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -146,11 +165,11 @@ const AINextActionWidget = () => {
     if (cachedRecommendation) {
       setRecommendation(cachedRecommendation);
       setIsLoading(false);
-      loadContext()
+      loadContext(timeZone)
         .then((context) => {
           if (
             isMountedRef.current &&
-            buildContextSignature(context) !== cachedRecommendation.signature
+            buildContextSignature(context, timeZone) !== cachedRecommendation.signature
           ) {
             window.clearTimeout(debounceTimerRef.current);
             debounceTimerRef.current = window.setTimeout(() => {
@@ -196,7 +215,7 @@ const AINextActionWidget = () => {
           <h2>
             <Brain size={18} /> Що робити зараз?
           </h2>
-          <p>Оновлено: {formatUpdatedAt(recommendation?.updatedAt)}</p>
+          <p>Оновлено: {formatUpdatedAt(recommendation?.updatedAt, timeZone)}</p>
         </div>
       </div>
 
@@ -216,6 +235,7 @@ const AINextActionWidget = () => {
                   <Timer size={14} /> {recommendation.focusMinutes || 25} хв
                 </span>
                 <small>{recommendation.reason}</small>
+                {recommendation.scheduledFor && <small className='ai-next-action-schedule-time'>За планом: {recommendation.scheduledFor.date} о {recommendation.scheduledFor.time}</small>}
               </div>
               <Link
                 className='overview-link'

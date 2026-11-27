@@ -1,8 +1,9 @@
 import Event from '../../models/Event.js';
 import Schedule from '../../models/Schedule.js';
 import Task from '../../models/Task.js';
-import { buildSchedule, localDateTimeToInstant } from './scheduleEngine.js';
-import { getChangedEventIntervals, selectAffectedTaskIds } from './adaptivePlanner.js';
+import { buildSchedule, getFreeIntervals, localDateTimeToInstant } from './scheduleEngine.js';
+import { getChangedEventIntervals, getChangedTaskIds, reconcileTaskCompletionEntries, selectAffectedTaskIds } from './adaptivePlanner.js';
+import { normalizeLegacyDateOnlyDeadline } from '../../utils/zonedDateTime.js';
 
 const localDateKey = (date, timeZone) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -32,13 +33,15 @@ const toEntries = (result, tasks) => {
   const byId = new Map(tasks.map((task) => [String(task._id), task]));
   return [
     ...result.scheduled.map((item) => ({
-      taskId: item.taskId, title: item.title, status: 'planned', plannedStart: item.start,
+      taskId: item.taskId, taskUpdatedAt: byId.get(item.taskId)?.updatedAt || byId.get(item.taskId)?.createdAt || null,
+      title: item.title, status: 'planned', plannedStart: item.start,
       plannedEnd: item.end, durationMinutes: item.durationMinutes, rating: item.rating,
       deadline: item.deadline,
       scoreComponents: item.scoreComponents,
     })),
     ...result.unscheduled.map((item) => ({
-      taskId: item.taskId, title: item.title || byId.get(item.taskId)?.title || 'Task',
+      taskId: item.taskId, taskUpdatedAt: byId.get(item.taskId)?.updatedAt || byId.get(item.taskId)?.createdAt || null,
+      title: item.title || byId.get(item.taskId)?.title || 'Task',
       status: 'unscheduled', durationMinutes: byId.get(item.taskId)?.estimatedDurationMinutes ?? null,
       rating: item.rating, reason: item.reason,
     })),
@@ -49,7 +52,8 @@ const publicSchedule = (document) => {
   const entries = document.entries || [];
   const scheduled = entries.filter((entry) => ['planned', 'in_progress', 'completed'].includes(entry.status) && entry.plannedStart && entry.plannedEnd).map((entry) => ({
     taskId: String(entry.taskId), title: entry.title, start: entry.actualStart || entry.plannedStart, end: entry.actualEnd || entry.plannedEnd,
-    durationMinutes: entry.actualDurationMinutes ?? entry.durationMinutes, deadline: entry.deadline ?? null,
+    durationMinutes: entry.actualDurationMinutes ?? entry.durationMinutes,
+    deadline: entry.deadline == null ? null : normalizeLegacyDateOnlyDeadline(entry.deadline, document.timeZone),
     rating: entry.rating ?? 0, scoreComponents: entry.scoreComponents ?? {}, status: entry.status,
     actualStart: entry.actualStart ?? null,
   }));
@@ -60,13 +64,25 @@ const publicSchedule = (document) => {
   const nextDay = new Date(`${document.dateKey}T00:00:00.000Z`);
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
   const dayEnd = localDateTimeToInstant(nextDay.toISOString().slice(0, 10), '00:00', document.timeZone).getTime();
+  const fixedEvents = (document.fixedEvents || []).filter((event) => event.start.getTime() < dayEnd && event.end.getTime() > dayStart);
+  const availableMinutes = getFreeIntervals({
+    date: document.dateKey,
+    now: localDateTimeToInstant(document.dateKey, '00:00', document.timeZone),
+    timeZone: document.timeZone,
+    workingDays: document.workingDays,
+    workingHours: document.workingHours,
+    fixedEvents: fixedEvents.map((event) => ({
+      date: event.start,
+      durationMinutes: Math.max(1, Math.round((event.end - event.start) / 60_000)),
+    })),
+  }).reduce((sum, slot) => sum + (slot.end - slot.start) / 60_000, 0);
   return {
     schedule: {
       date: document.dateKey, timeZone: document.timeZone, scheduled, unscheduled,
-      availableMinutes: document.availableMinutes, scheduledMinutes: document.scheduledMinutes,
+      availableMinutes, scheduledMinutes: document.scheduledMinutes,
       objectiveValue: document.objectiveValue, revisions: document.revisions,
     },
-    fixedEvents: (document.fixedEvents || []).filter((event) => event.start.getTime() < dayEnd && event.end.getTime() > dayStart).map((event) => ({
+    fixedEvents: fixedEvents.map((event) => ({
       _id: String(event.eventId), title: event.title, date: event.start,
       durationMinutes: Math.max(1, Math.round((event.end - event.start) / 60_000)),
     })),
@@ -80,12 +96,12 @@ const runEngine = ({ tasks, events, user, date, now, blockingEntries = [] }) => 
     durationMinutes: Math.max(1, (entry.plannedEnd - entry.plannedStart) / 60_000),
   }));
   const result = buildSchedule({
-    tasks, fixedEvents: [...events, ...blockers], now, date, ...availability,
+    tasks, fixedEvents: [...events, ...blockers], capacityFixedEvents: events, now, date, ...availability,
   });
   return { result, availability };
 };
 
-const persistResult = async ({ userId, date, user, events, tasks, result, availability, preserved = [], trigger = 'generated', affectedTaskIds = [] }) => {
+const persistResult = async ({ userId, date, user, events, tasks, result, availability, preserved = [], trigger = 'generated', affectedTaskIds = [], now = new Date() }) => {
   const entries = [...preserved, ...toEntries(result, tasks)];
   const document = await Schedule.findOneAndUpdate(
     { user: userId, dateKey: date },
@@ -110,20 +126,34 @@ const persistResult = async ({ userId, date, user, events, tasks, result, availa
 export const getUserSchedule = async (user, date) => {
   const key = date || localDateKey(new Date(), availabilityFor(user).timeZone);
   const document = await Schedule.findOne({ user: user._id, dateKey: key });
+  if (!document) return null;
+  const [tasks, events] = await loadInputs(user._id);
+  const entries = document.entries || [];
+  const availability = availabilityFor(user);
+  const eventsChanged = getChangedEventIntervals(document.fixedEvents || [], eventSnapshots(events)).length > 0;
+  const availabilityChanged = document.timeZone !== availability.timeZone
+    || JSON.stringify(document.workingDays) !== JSON.stringify(availability.workingDays)
+    || document.workingHours?.startTime !== availability.workingHours.startTime
+    || document.workingHours?.endTime !== availability.workingHours.endTime;
+  const changedTaskIds = [...getChangedTaskIds(entries, tasks)];
+  if (changedTaskIds.length || eventsChanged || availabilityChanged) {
+    const trigger = availabilityChanged ? 'manual' : changedTaskIds.length ? 'task_changed' : 'event_changed';
+    return rescheduleUserDay(user, { date: key, trigger, changedTaskIds });
+  }
   return document ? publicSchedule(document) : null;
 };
 
 export const generateUserSchedule = async (user, date, now = new Date()) => {
   const selectedDate = date || localDateKey(now, availabilityFor(user).timeZone);
   const existing = await Schedule.findOne({ user: user._id, dateKey: selectedDate });
-  if (existing) return publicSchedule(existing);
+  if (existing) return rescheduleUserDay(user, { date: selectedDate, trigger: 'manual', now });
   const [tasks, events] = await loadInputs(user._id);
   const { result, availability } = runEngine({ tasks: tasks.filter((task) => !task.completed), events, user, date: selectedDate, now });
   return persistResult({ userId: user._id, date: selectedDate, user, events, tasks, result, availability, now });
 };
 
 export const rescheduleUserDay = async (user, {
-  date, trigger = 'manual', taskId, actualStart, actualEnd, now = new Date(),
+  date, trigger = 'manual', taskId, actualStart, actualEnd, changedTaskIds = [], now = new Date(),
 } = {}) => {
   const selectedDate = date || localDateKey(now, availabilityFor(user).timeZone);
   let schedule = await Schedule.findOne({ user: user._id, dateKey: selectedDate });
@@ -134,6 +164,7 @@ export const rescheduleUserDay = async (user, {
   const [tasks, events] = await loadInputs(user._id);
   const taskById = new Map(tasks.map((task) => [String(task._id), task]));
   const entries = (schedule.entries || []).map((entry) => entry.toObject ? entry.toObject() : { ...entry });
+  const completionChanges = reconcileTaskCompletionEntries(entries, tasks, { now });
   let affected = new Set();
 
   if (taskId && trigger === 'task_started') {
@@ -172,7 +203,20 @@ export const rescheduleUserDay = async (user, {
   const oldEvents = (schedule.fixedEvents || []).map((event) => event.toObject ? event.toObject() : event);
   const currentSnapshots = eventSnapshots(events);
   const changedEventIntervals = getChangedEventIntervals(oldEvents, currentSnapshots);
-  affected = selectAffectedTaskIds({ entries, tasks, trigger, completedTaskId: taskId, actualEnd: actualEnd || now, now, changedEventIntervals });
+  affected = selectAffectedTaskIds({ entries, tasks, trigger, completedTaskId: taskId, actualEnd: actualEnd || now, now, changedEventIntervals, changedTaskIds });
+  for (const completed of completionChanges.newlyCompleted) {
+    const completionTrigger = completed.actualEnd < completed.plannedEnd ? 'task_finished_early' : 'task_finished_late';
+    const newlyAffected = selectAffectedTaskIds({
+      entries,
+      tasks,
+      trigger: completionTrigger,
+      completedTaskId: completed.taskId,
+      actualEnd: completed.actualEnd,
+      now,
+      changedEventIntervals,
+    });
+    for (const affectedTaskId of newlyAffected) affected.add(affectedTaskId);
+  }
 
   const preserved = entries.filter((entry) => !affected.has(String(entry.taskId)) && ['planned', 'in_progress', 'completed', 'cancelled'].includes(entry.status));
   const movingTasks = tasks.filter((task) => affected.has(String(task._id)) && !task.completed && task.deletedAt == null);

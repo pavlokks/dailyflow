@@ -1,6 +1,9 @@
 import { DEFAULT_SCHEDULING_SETTINGS } from '../../config/scheduling.js';
 import { SCORE_WEIGHTS } from '../../config/priorityScoring.js';
 import { calculateTaskScore, calculateTimeFactor } from '../priorityScorer.js';
+import { localDateTimeToInstant, normalizeLegacyDateOnlyDeadline } from '../../utils/zonedDateTime.js';
+
+export { localDateTimeToInstant } from '../../utils/zonedDateTime.js';
 
 const MINUTE_MS = 60_000;
 const clockPattern = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -23,32 +26,6 @@ const getLocalDateKey = (date, timeZone) => {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
   }).formatToParts(date).map(({ type, value }) => [type, value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
-};
-
-const getZonedParts = (instant, timeZone) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
-  timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-}).formatToParts(instant).map(({ type, value }) => [type, value]));
-
-// Converts wall-clock time to an instant by resolving the IANA offset, including DST.
-export const localDateTimeToInstant = (dateKey, time, timeZone) => {
-  const { year, month, day } = parseDateKey(dateKey);
-  if (typeof time !== 'string' || !clockPattern.test(time)) throw new TypeError('time must use HH:mm format');
-  assertTimeZone(timeZone);
-  const [hour, minute] = time.split(':').map(Number);
-  const targetAsUtc = Date.UTC(year, month - 1, day, hour, minute);
-  let guess = targetAsUtc;
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const parts = getZonedParts(new Date(guess), timeZone);
-    const representedAsUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute));
-    const delta = targetAsUtc - representedAsUtc;
-    if (delta === 0) return new Date(guess);
-    guess += delta;
-  }
-  const finalParts = getZonedParts(new Date(guess), timeZone);
-  if (Number(finalParts.year) !== year || Number(finalParts.month) !== month || Number(finalParts.day) !== day || Number(finalParts.hour) !== hour || Number(finalParts.minute) !== minute) {
-    throw new RangeError(`Local time ${dateKey} ${time} does not exist in ${timeZone}`);
-  }
-  return new Date(guess);
 };
 
 const isoWeekday = (dateKey) => {
@@ -138,7 +115,7 @@ const taskId = (task) => String(task._id ?? task.id ?? task.title);
 export const buildSchedule = ({
   tasks = [], fixedEvents = [], now = new Date(), date, timeZone = 'UTC',
   workingDays = [1, 2, 3, 4, 5], workingHours = { startTime: '09:00', endTime: '18:00' },
-  settings = {},
+  settings = {}, capacityFixedEvents = fixedEvents,
 } = {}) => {
   const currentTime = new Date(now);
   if (!Number.isFinite(currentTime.getTime())) throw new TypeError('now must be a valid date');
@@ -152,9 +129,10 @@ export const buildSchedule = ({
   const planningDayEnd = localDateTimeToInstant(selectedDate, workingHours.endTime, timeZone).getTime();
   const eligibleTasks = tasks.filter((task) => !task.completed && task.deletedAt == null);
   const ranked = eligibleTasks.map((task) => {
-    const score = calculateTaskScore(task, { now: currentTime, timeZone, urgencyHorizonHours: options.urgencyHorizonHours, contextHorizonMinutes: options.timeContextHorizonMinutes });
+    const normalizedTask = task.deadline == null ? task : { ...task, deadline: normalizeLegacyDateOnlyDeadline(task.deadline, timeZone) };
+    const score = calculateTaskScore(normalizedTask, { now: currentTime, timeZone, urgencyHorizonHours: options.urgencyHorizonHours, contextHorizonMinutes: options.timeContextHorizonMinutes });
     const durationMinutes = Number(task.estimatedDurationMinutes);
-    return { task, score, durationMinutes, deadline: task.deadline == null ? null : new Date(task.deadline).getTime() };
+    return { task: normalizedTask, score, durationMinutes, deadline: normalizedTask.deadline == null ? null : new Date(normalizedTask.deadline).getTime() };
   }).sort((a, b) => {
     const densityA = a.durationMinutes > 0 ? a.score.R_i / a.durationMinutes : -Infinity;
     const densityB = b.durationMinutes > 0 ? b.score.R_i / b.durationMinutes : -Infinity;
@@ -212,7 +190,16 @@ export const buildSchedule = ({
     unscheduled,
     freeIntervals,
     objectiveValue: scheduled.reduce((sum, entry) => sum + entry.rating, 0) - options.lambda * unscheduled.reduce((sum, entry) => sum + entry.L_i, 0),
-    availableMinutes: getFreeIntervals({ date: selectedDate, now: currentTime, timeZone, workingDays, workingHours, fixedEvents }).reduce((sum, slot) => sum + (slot.end - slot.start) / MINUTE_MS, 0),
+    // Capacity describes the whole selected workday, not only time remaining after now
+    // or after preserved task blockers during adaptive replanning.
+    availableMinutes: getFreeIntervals({
+      date: selectedDate,
+      now: localDateTimeToInstant(selectedDate, '00:00', timeZone),
+      timeZone,
+      workingDays,
+      workingHours,
+      fixedEvents: capacityFixedEvents,
+    }).reduce((sum, slot) => sum + (slot.end - slot.start) / MINUTE_MS, 0),
     scheduledMinutes: scheduled.reduce((sum, entry) => sum + entry.durationMinutes, 0),
   };
 };

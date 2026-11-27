@@ -3,23 +3,19 @@ import { BarChart3 } from 'lucide-react';
 import useAsyncList from '../hooks/useAsyncList.js';
 import api from '../services/api.js';
 import ModuleState from './ModuleState.jsx';
+import useUserTimeZone from '../hooks/useUserTimeZone.js';
+import { getDateKeyInTimeZone } from '../utils/dateTime.js';
 
-const isToday = (date) => {
+const isToday = (date, timeZone) => {
   if (!date) {
     return false;
   }
 
-  const eventDate = new Date(date);
-  const today = new Date();
-
-  return (
-    eventDate.getFullYear() === today.getFullYear() &&
-    eventDate.getMonth() === today.getMonth() &&
-    eventDate.getDate() === today.getDate()
-  );
+  return getDateKeyInTimeZone(date, timeZone) === getDateKeyInTimeZone(new Date(), timeZone);
 };
 
 const ProductivityStatsWidget = () => {
+  const timeZone = useUserTimeZone();
   const loadStatsContext = useCallback(async () => {
     const [tasksResponse, eventsResponse] = await Promise.all([
       api.get('/tasks'),
@@ -51,7 +47,7 @@ const ProductivityStatsWidget = () => {
   const totalTasks = context?.tasks.length || 0;
   const completedTasks = context?.tasks.filter((task) => task.completed).length || 0;
   const highPriorityTasks = context?.tasks.filter((task) => task.priority === 'high').length || 0;
-  const todayEvents = context?.events.filter((event) => isToday(event.date)).length || 0;
+  const todayEvents = context?.events.filter((event) => isToday(event.date, timeZone)).length || 0;
   const completionProgress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   return (

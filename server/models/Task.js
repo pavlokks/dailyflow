@@ -1,5 +1,15 @@
 import mongoose from 'mongoose';
 
+const preferredTimeWindowSchema = new mongoose.Schema({
+  startTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
+  endTime: {
+    type: String,
+    required: true,
+    match: /^([01]\d|2[0-3]):[0-5]\d$/,
+    validate: { validator(value) { return !this.startTime || value > this.startTime; }, message: 'End time must be later than start time.' }
+  }
+}, { _id: false });
+
 const taskSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -16,6 +26,13 @@ const taskSchema = new mongoose.Schema({
     enum: ['low', 'medium', 'high'],
     default: 'medium'
   },
+  estimatedDurationMinutes: {
+    type: Number,
+    min: 1,
+    validate: { validator: Number.isInteger, message: 'Тривалість має бути цілим числом хвилин' }
+  },
+  importance: { type: Number, min: 1, max: 5, default: 3, validate: Number.isInteger },
+  preferredTimeWindow: { type: preferredTimeWindowSchema, default: undefined },
   deadline: {
     type: Date,
     default: null

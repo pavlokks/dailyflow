@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   generateDailySummary,
+  explainSchedule,
   generateNextAction,
   generateTasks,
   runAssistantCommand
@@ -13,6 +14,7 @@ router.use(protect);
 
 router.post('/generate-tasks', generateTasks);
 router.post('/daily-summary', generateDailySummary);
+router.post('/explain-schedule', explainSchedule);
 router.post('/next-action', generateNextAction);
 router.post('/command', runAssistantCommand);
 

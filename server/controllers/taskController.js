@@ -1,50 +1,33 @@
 import mongoose from 'mongoose';
 import Task from '../models/Task.js';
 import Project from '../models/Project.js';
+import { normalizeLegacyDateOnlyDeadline, parseUserDeadline } from '../utils/zonedDateTime.js';
 
-const allowedPriorities = ['low', 'medium', 'high'];
-
-const normalizeTaskPayload = ({ deadline, description, position, priority, project, title }) => {
+const normalizeTaskPayload = ({ deadline, description, estimatedDurationMinutes, importance, preferredTimeWindow, position, priority, project, title, timeZone = 'Europe/Kyiv' }) => {
   const payload = {};
-
-  if (title !== undefined) {
-    payload.title = title.trim();
-  }
-
-  if (description !== undefined) {
-    payload.description = description.trim();
-  }
-
-  if (priority !== undefined) {
-    payload.priority = priority;
-  }
-
-  if (position !== undefined) {
-    payload.position = Number(position);
-  }
-
-  if (deadline !== undefined) {
-    payload.deadline = deadline ? new Date(deadline) : null;
-  }
-
-  if (project !== undefined) {
-    payload.project = project || null;
-  }
-
+  if (title !== undefined) payload.title = title.trim();
+  if (description !== undefined) payload.description = description.trim();
+  if (priority !== undefined) payload.priority = priority;
+  if (estimatedDurationMinutes !== undefined) payload.estimatedDurationMinutes = estimatedDurationMinutes === null || estimatedDurationMinutes === '' ? undefined : Number(estimatedDurationMinutes);
+  if (importance !== undefined) payload.importance = Number(importance);
+  if (preferredTimeWindow !== undefined) payload.preferredTimeWindow = preferredTimeWindow && (preferredTimeWindow.startTime || preferredTimeWindow.endTime) ? preferredTimeWindow : undefined;
+  if (position !== undefined) payload.position = Number(position);
+  if (deadline !== undefined) payload.deadline = deadline ? (deadline instanceof Date ? deadline : parseUserDeadline(deadline, timeZone)) : null;
+  if (project !== undefined) payload.project = project || null;
   return payload;
 };
 
-const validatePriority = (priority) => {
-  return priority === undefined || allowedPriorities.includes(priority);
+const allowedPriorities = ['low', 'medium', 'high'];
+const validatePriority = (value) => value === undefined || allowedPriorities.includes(value);
+const validateDeadline = (value, timeZone) => {
+  if (value === undefined || !value) return true;
+  try { parseUserDeadline(value, timeZone); return true; } catch { return false; }
 };
-
-const validateDeadline = (deadline) => {
-  return deadline === undefined || !deadline || !Number.isNaN(new Date(deadline).getTime());
-};
-
-const validatePosition = (position) => {
-  return position === undefined || Number.isFinite(Number(position));
-};
+const validateDuration = (value) => value === undefined || value === null || value === '' || (Number.isInteger(Number(value)) && Number(value) > 0);
+const validateImportance = (value) => value === undefined || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 5);
+const isTime = (value) => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+const validateTimeWindow = (value) => value === undefined || value === null || (typeof value === 'object' && !Array.isArray(value) && isTime(value.startTime) && isTime(value.endTime) && value.startTime < value.endTime);
+const validatePosition = (value) => value === undefined || Number.isFinite(Number(value));
 
 const validateProject = async (projectId, userId) => {
   if (projectId === undefined || projectId === null || projectId === '') {
@@ -65,7 +48,7 @@ const validateProject = async (projectId, userId) => {
 
 export const createTask = async (req, res) => {
   try {
-    const { deadline, description, position, priority = 'medium', project, title } = req.body;
+    const { deadline, description, estimatedDurationMinutes, importance, preferredTimeWindow, position, priority = 'medium', project, title } = req.body;
 
     if (!title?.trim()) {
       return res.status(400).json({
@@ -73,13 +56,15 @@ export const createTask = async (req, res) => {
       });
     }
 
+    if (!validateDuration(estimatedDurationMinutes) || !validateImportance(importance) || !validateTimeWindow(preferredTimeWindow)) return res.status(400).json({ message: 'Duration, importance, or preferred time window is invalid.' });
+
     if (!validatePriority(priority)) {
       return res.status(400).json({
         message: 'Пріоритет повинен бути низьким, середнім або високим',
       });
     }
 
-    if (!validateDeadline(deadline)) {
+    if (!validateDeadline(deadline, req.user.timezone || 'Europe/Kyiv')) {
       return res.status(400).json({
         message: 'Дата терміну некоректна',
       });
@@ -106,10 +91,12 @@ export const createTask = async (req, res) => {
       ...normalizeTaskPayload({
         deadline,
         description,
+        estimatedDurationMinutes, importance, preferredTimeWindow,
         position: position ?? (lastTask?.position || 0) + 1,
         priority,
         project,
         title,
+        timeZone: req.user.timezone || 'Europe/Kyiv',
       }),
       user: req.user._id,
     });
@@ -135,7 +122,12 @@ export const getUserTasks = async (req, res) => {
       .populate('project', 'name')
       .sort({ position: 1, createdAt: -1 });
 
-    return res.json(tasks);
+    const timeZone = req.user.timezone || 'Europe/Kyiv';
+    return res.json(tasks.map((task) => {
+      const value = task.toObject();
+      if (value.deadline) value.deadline = normalizeLegacyDateOnlyDeadline(value.deadline, timeZone);
+      return value;
+    }));
   } catch (error) {
     return res.status(500).json({
       message: 'Отримання задач неуспішне',
@@ -146,7 +138,7 @@ export const getUserTasks = async (req, res) => {
 
 export const updateTask = async (req, res) => {
   try {
-    const { completed, deadline, description, position, priority, project, title } = req.body;
+    const { completed, deadline, description, estimatedDurationMinutes, importance, preferredTimeWindow, position, priority, project, title } = req.body;
 
     const task = await Task.findOne({
       _id: req.params.id,
@@ -166,13 +158,15 @@ export const updateTask = async (req, res) => {
       });
     }
 
+    if (!validateDuration(estimatedDurationMinutes) || !validateImportance(importance) || !validateTimeWindow(preferredTimeWindow)) return res.status(400).json({ message: 'Duration, importance, or preferred time window is invalid.' });
+
     if (!validatePriority(priority)) {
       return res.status(400).json({
         message: 'Пріоритет повинен бути низьким, середнім або високим',
       });
     }
 
-    if (!validateDeadline(deadline)) {
+    if (!validateDeadline(deadline, req.user.timezone || 'Europe/Kyiv')) {
       return res.status(400).json({
         message: 'Дата терміну некоректна',
       });
@@ -193,10 +187,12 @@ export const updateTask = async (req, res) => {
     const taskPayload = normalizeTaskPayload({
       deadline,
       description,
+      estimatedDurationMinutes, importance, preferredTimeWindow,
       position,
       priority,
       project,
       title,
+      timeZone: req.user.timezone || 'Europe/Kyiv',
     });
 
     if (title !== undefined) {
@@ -210,6 +206,10 @@ export const updateTask = async (req, res) => {
     if (priority !== undefined) {
       task.priority = taskPayload.priority;
     }
+
+    if (estimatedDurationMinutes !== undefined) task.estimatedDurationMinutes = taskPayload.estimatedDurationMinutes;
+    if (importance !== undefined) task.importance = taskPayload.importance;
+    if (preferredTimeWindow !== undefined) task.preferredTimeWindow = taskPayload.preferredTimeWindow;
 
     if (position !== undefined) {
       task.position = taskPayload.position;

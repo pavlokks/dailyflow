@@ -15,6 +15,7 @@ const eventSchema = new mongoose.Schema({
     type: Date,
     required: true
   },
+  durationMinutes: { type: Number, min: 1, default: 60, validate: Number.isInteger },
   deletedAt: {
     type: Date,
     default: null

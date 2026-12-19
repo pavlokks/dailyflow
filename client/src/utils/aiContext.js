@@ -1,10 +1,9 @@
-export const getClientAIContext = () => ({
+export const getClientAIContext = (timezone = Intl.DateTimeFormat().resolvedOptions().timeZone) => ({
   localTime: new Date().toISOString(),
-  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  timezone,
 });
 
-export const getClientLocalTimeParts = () => {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+export const getClientLocalTimeParts = (timezone = Intl.DateTimeFormat().resolvedOptions().timeZone) => {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-CA', {
       day: '2-digit',

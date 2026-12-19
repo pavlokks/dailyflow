@@ -1,17 +1,20 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Check, CloudSun, Newspaper, Play, Plus, Target, Timer } from 'lucide-react';
+import { CalendarDays, Check, Clock3, CloudSun, Newspaper, Play, Plus, Target, Timer } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useAsyncList from '../hooks/useAsyncList.js';
 import useFocusTimer, { formatFocusTime } from '../hooks/useFocusTimer.js';
 import api from '../services/api.js';
 import ModuleState from './ModuleState.jsx';
+import useUserTimeZone from '../hooks/useUserTimeZone.js';
+import { dayDifference, getDateKeyInTimeZone } from '../utils/dateTime.js';
 
-const formatEventDate = (date) =>
+const formatEventDate = (date, timeZone) =>
   new Intl.DateTimeFormat('uk-UA', {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     month: 'short',
+    timeZone,
   }).format(new Date(date));
 
 const priorityLabels = {
@@ -25,27 +28,17 @@ const priorityOrder = { high: 1, medium: 2, low: 3 };
 const formatTemperature = (temperature) =>
   temperature !== undefined && temperature !== null ? `${Math.round(temperature)}°C` : '—';
 
-const formatTaskDeadline = (deadline) => {
+const formatTaskDeadline = (deadline, timeZone) => {
   if (!deadline) return 'Без дедлайну';
-
-  const date = new Date(deadline);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const targetDate = new Date(date);
-  targetDate.setHours(0, 0, 0, 0);
-  const dayDifference = Math.round((targetDate - today) / 86400000);
-
-  if (dayDifference < 0) return 'Прострочено';
-  if (dayDifference === 0) return 'Сьогодні';
-  if (dayDifference === 1) return 'Завтра';
-
-  return new Intl.DateTimeFormat('uk-UA', {
-    day: '2-digit',
-    month: 'short',
-  }).format(date);
+  const today = getDateKeyInTimeZone(new Date(), timeZone);
+  const target = getDateKeyInTimeZone(deadline, timeZone);
+  const difference = dayDifference(target, today);
+  if (difference < 0) return 'Прострочено';
+  if (difference === 0) return 'Сьогодні';
+  if (difference === 1) return 'Завтра';
+  return new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: 'short', timeZone: 'UTC' })
+    .format(new Date(`${target}T12:00:00.000Z`));
 };
-
 const sortDashboardTasks = (tasks) =>
   [...tasks].sort((firstTask, secondTask) => {
     const priorityDifference =
@@ -74,6 +67,7 @@ const notifyTasksUpdated = () => {
 };
 
 export const TasksOverviewWidget = () => {
+  const timeZone = useUserTimeZone();
   const [projects, setProjects] = useState([]);
   const [quickTask, setQuickTask] = useState(initialQuickTask);
   const [quickTaskError, setQuickTaskError] = useState('');
@@ -189,7 +183,7 @@ export const TasksOverviewWidget = () => {
     (task) => task.deadline && new Date(task.deadline).getTime() < Date.now(),
   ).length;
   const todayTasks = openTasks.filter(
-    (task) => formatTaskDeadline(task.deadline) === 'Сьогодні',
+    (task) => formatTaskDeadline(task.deadline, timeZone) === 'Сьогодні',
   ).length;
 
   return (
@@ -233,7 +227,7 @@ export const TasksOverviewWidget = () => {
                   <strong>{task.title}</strong>
                   <small>{task.project?.name || 'Без проєкту'}</small>
                 </div>
-                <span>{formatTaskDeadline(task.deadline)}</span>
+                <span>{formatTaskDeadline(task.deadline, timeZone)}</span>
                 <b>{priorityLabels[task.priority] || 'Середній'}</b>
               </li>
             ))}
@@ -277,6 +271,7 @@ export const TasksOverviewWidget = () => {
 };
 
 export const EventsOverviewWidget = () => {
+  const timeZone = useUserTimeZone();
   const loadEvents = useCallback(async () => {
     const { data } = await api.get('/events');
     return data;
@@ -320,7 +315,7 @@ export const EventsOverviewWidget = () => {
           {upcomingEvents.map((event) => (
             <li key={event._id}>
               <strong>{event.title}</strong>
-              <span>{formatEventDate(event.date)}</span>
+              <span>{formatEventDate(event.date, timeZone)}</span>
             </li>
           ))}
         </ul>
@@ -329,6 +324,81 @@ export const EventsOverviewWidget = () => {
       <Link className='overview-link' to='/events'>
         Перейти до подій
       </Link>
+    </article>
+  );
+};
+
+const formatScheduleTime = (date, timeZone) => new Intl.DateTimeFormat('uk-UA', {
+  timeZone,
+  hour: '2-digit',
+  minute: '2-digit',
+}).format(new Date(date));
+
+export const ScheduleOverviewWidget = () => {
+  const loadSchedule = useCallback(async () => {
+    const { data: profileData } = await api.get('/auth/me');
+    const timeZone = profileData?.user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Kyiv';
+    const date = getDateKeyInTimeZone(new Date(), timeZone);
+
+    try {
+      const { data } = await api.get(`/schedules/${date}`);
+      return [{ date, timeZone, result: data }];
+    } catch (error) {
+      if (error?.response?.status === 404) return [{ date, timeZone, result: null }];
+      throw error;
+    }
+  }, []);
+
+  const { error, isLoading, items } = useAsyncList({
+    fallbackError: 'Не вдалося завантажити розклад.',
+    loadItems: loadSchedule,
+  });
+  const saved = items[0];
+  const schedule = saved?.result?.schedule;
+  const entries = [
+    ...(schedule?.scheduled || []).map((entry) => ({ ...entry, kind: 'task' })),
+    ...(saved?.result?.fixedEvents || []).map((event) => ({
+      ...event,
+      kind: 'event',
+      start: event.date,
+      end: new Date(new Date(event.date).getTime() + (event.durationMinutes || 60) * 60_000),
+    })),
+  ].sort((first, second) => new Date(first.start || first.date) - new Date(second.start || second.date));
+  const preview = entries.slice(0, 3);
+
+  return (
+    <article className='dashboard-card overview-widget schedule-overview-widget'>
+      <div className='card-heading'>
+        <div>
+          <h2><Clock3 size={18} /> План на сьогодні</h2>
+          <p>{saved ? new Intl.DateTimeFormat('uk-UA', { timeZone: 'UTC', dateStyle: 'full' }).format(new Date(`${saved.date}T12:00:00.000Z`)) : 'Ваші задачі та події в одному місці.'}</p>
+        </div>
+        <span>{schedule ? schedule.scheduled.length : '—'}</span>
+      </div>
+
+      {isLoading ? <ModuleState tone='loading'>Завантажуємо план...</ModuleState> : error ? <ModuleState tone='error'>{error}</ModuleState> : !schedule ? (
+        <ModuleState>На сьогодні ще немає збереженого розкладу. Його можна сформувати у розділі планування.</ModuleState>
+      ) : entries.length === 0 ? (
+        <ModuleState>У плані на сьогодні поки немає задач і подій.</ModuleState>
+      ) : (
+        <>
+          <div className='schedule-overview-summary'>
+            <span>{schedule.scheduled.length} задач заплановано</span>
+            <span>{schedule.unscheduled.length} залишилися поза планом</span>
+          </div>
+          <ul className='overview-list schedule-overview-list'>
+            {preview.map((entry) => (
+              <li key={`${entry.kind}-${entry.taskId || entry._id}`}>
+                <strong>{entry.title}</strong>
+                <span>{formatScheduleTime(entry.start || entry.date, saved.timeZone)}–{formatScheduleTime(entry.end, saved.timeZone)} · {entry.kind === 'event' ? 'Подія' : 'Задача'}</span>
+              </li>
+            ))}
+            {entries.length > preview.length && <li className='schedule-overview-more'>Ще {entries.length - preview.length} блоки у розкладі</li>}
+          </ul>
+        </>
+      )}
+
+      <Link className='overview-link' to='/schedule'>Відкрити розклад</Link>
     </article>
   );
 };

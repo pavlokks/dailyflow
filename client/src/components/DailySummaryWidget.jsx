@@ -4,6 +4,7 @@ import api from '../services/api.js';
 import { getClientAIContext, getClientLocalTimeParts } from '../utils/aiContext.js';
 import { getUserStorageKey } from '../utils/userStorage.js';
 import ModuleState from './ModuleState.jsx';
+import useUserTimeZone from '../hooks/useUserTimeZone.js';
 
 const summaryCacheKey = 'dailyflowAiSummaryCache';
 const summaryRequestPromises = new Map();
@@ -27,14 +28,17 @@ const buildFallbackSummary = ({ events, tasks, weather }) => {
   };
 };
 
-const buildSummarySignature = ({ events, tasks }) => {
-  const localTimeParts = getClientLocalTimeParts();
+const buildSummarySignature = ({ events, tasks }, timeZone) => {
+  const localTimeParts = getClientLocalTimeParts(timeZone);
   const taskSignature = tasks
     .map((task) => ({
       completed: Boolean(task.completed),
       deadline: task.deadline || null,
+      estimatedDurationMinutes: task.estimatedDurationMinutes ?? null,
+      importance: task.importance ?? 3,
       id: task._id,
       priority: task.priority || 'medium',
+      preferredTimeWindow: task.preferredTimeWindow || null,
       project: task.project?._id || task.project || null,
       title: task.title,
     }))
@@ -43,6 +47,7 @@ const buildSummarySignature = ({ events, tasks }) => {
   const eventSignature = events
     .map((event) => ({
       date: event.date,
+      durationMinutes: event.durationMinutes ?? 60,
       id: event._id,
       title: event.title,
     }))
@@ -70,12 +75,12 @@ const writeSummaryCache = (summary) => {
   localStorage.setItem(getUserStorageKey(summaryCacheKey), JSON.stringify(summary));
 };
 
-const runSingleSummaryRequest = async (context) => {
+const runSingleSummaryRequest = async (context, timeZone) => {
   const requestKey = getUserStorageKey(summaryCacheKey);
 
   if (!summaryRequestPromises.has(requestKey)) {
     const requestPromise = api.post('/ai/daily-summary', {
-      ...getClientAIContext(),
+      ...getClientAIContext(timeZone),
       weather: context.weather || {},
     }).finally(() => {
       summaryRequestPromises.delete(requestKey);
@@ -87,7 +92,7 @@ const runSingleSummaryRequest = async (context) => {
   return summaryRequestPromises.get(requestKey);
 };
 
-const formatUpdatedAt = (date) => {
+const formatUpdatedAt = (date, timeZone) => {
   if (!date) return 'Ще не оновлювався';
 
   return new Intl.DateTimeFormat('uk-UA', {
@@ -95,6 +100,7 @@ const formatUpdatedAt = (date) => {
     hour: '2-digit',
     minute: '2-digit',
     month: 'short',
+    timeZone,
   }).format(new Date(date));
 };
 
@@ -117,6 +123,7 @@ const loadSummaryContext = async () => {
 };
 
 const DailySummaryWidget = () => {
+  const timeZone = useUserTimeZone();
   const [summaryState, setSummaryState] = useState(() => readSummaryCache());
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(() => !readSummaryCache());
@@ -141,7 +148,7 @@ const DailySummaryWidget = () => {
       }
 
       const context = await loadSummaryContext();
-      const signature = buildSummarySignature(context);
+      const signature = buildSummarySignature(context, timeZone);
 
       if (mode !== 'manual' && cachedSummary?.signature === signature) {
         const nextState = {
@@ -159,7 +166,7 @@ const DailySummaryWidget = () => {
         return;
       }
 
-      const { data } = await runSingleSummaryRequest(context);
+      const { data } = await runSingleSummaryRequest(context, timeZone);
       const nextSummary = {
         advice: data.advice,
         summary: data.summary,
@@ -192,7 +199,7 @@ const DailySummaryWidget = () => {
           const updatedAt = new Date().toISOString();
           const cacheValue = {
             ...fallbackSummary,
-            signature: buildSummarySignature(context),
+            signature: buildSummarySignature(context, timeZone),
             updatedAt,
           };
 
@@ -216,7 +223,7 @@ const DailySummaryWidget = () => {
         setIsRegenerating(false);
       }
     }
-  }, []);
+  }, [timeZone]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -229,7 +236,7 @@ const DailySummaryWidget = () => {
       loadSummaryContext()
         .then((context) => {
           if (isMountedRef.current) {
-            setIsSummaryStale(buildSummarySignature(context) !== cachedSummary.signature);
+            setIsSummaryStale(buildSummarySignature(context, timeZone) !== cachedSummary.signature);
           }
         })
         .catch(() => {
@@ -266,7 +273,7 @@ const DailySummaryWidget = () => {
             <ListChecks size={18} /> Підсумок дня
           </h2>
           <p>
-            Оновлено: {formatUpdatedAt(summaryState?.updatedAt)}
+            Оновлено: {formatUpdatedAt(summaryState?.updatedAt, timeZone)}
             {isSummaryStale && !isRegenerating ? ' · Дані змінилися. Оновіть підсумок.' : ''}
           </p>
         </div>

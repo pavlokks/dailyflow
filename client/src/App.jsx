@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import NewsPage from './pages/NewsPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import SchedulePage from './pages/SchedulePage.jsx';
 import TasksPage from './pages/TasksPage.jsx';
 import WeatherPage from './pages/WeatherPage.jsx';
 
@@ -23,6 +24,7 @@ const App = () => {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/tasks" element={<TasksPage />} />
         <Route path="/events" element={<EventsPage />} />
+        <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/ai-assistant" element={<AIAssistantPage />} />
         <Route path="/focus" element={<FocusPage />} />
         <Route path="/news" element={<NewsPage />} />

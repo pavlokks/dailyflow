@@ -14,6 +14,10 @@ const priorityLabels = {
 const normalizeGeneratedTask = (task = {}) => ({
   deadline: task.deadline || '',
   description: task.description || '',
+  estimatedDurationMinutes: task.estimatedDurationMinutes ?? 30,
+  importance: task.importance ?? 3,
+  preferredStartTime: task.preferredTimeWindow?.startTime || '',
+  preferredEndTime: task.preferredTimeWindow?.endTime || '',
   priority: ['low', 'medium', 'high'].includes(task.priority) ? task.priority : 'medium',
   title: task.title || '',
 });
@@ -143,6 +147,20 @@ const AITaskGenerator = () => {
     if (tasksToAdd.length === 0) {
       return;
     }
+    const hasInvalidTask = tasksToAdd.some((task) => (
+      !Number.isInteger(Number(task.estimatedDurationMinutes))
+      || Number(task.estimatedDurationMinutes) <= 0
+      || Number(task.estimatedDurationMinutes) > 1440
+      || !Number.isInteger(Number(task.importance))
+      || Number(task.importance) < 1
+      || Number(task.importance) > 5
+      || Boolean(task.preferredStartTime) !== Boolean(task.preferredEndTime)
+      || (task.preferredStartTime && task.preferredStartTime >= task.preferredEndTime)
+    ));
+    if (hasInvalidTask) {
+      setError('Перевірте тривалість, важливість і бажаний часовий інтервал у кожній задачі.');
+      return;
+    }
 
     try {
       setError('');
@@ -164,6 +182,11 @@ const AITaskGenerator = () => {
         await api.post('/tasks', {
           deadline: task.deadline || null,
           description: task.description,
+          estimatedDurationMinutes: Number(task.estimatedDurationMinutes),
+          importance: Number(task.importance),
+          preferredTimeWindow: task.preferredStartTime
+            ? { startTime: task.preferredStartTime, endTime: task.preferredEndTime }
+            : null,
           priority: task.priority || 'medium',
           project: projectId,
           title: task.title,
@@ -327,6 +350,34 @@ const AITaskGenerator = () => {
                       }
                       aria-label='Дедлайн'
                     />
+                  </label>
+                </div>
+                <div className='generated-planning-fields'>
+                  <label>Тривалість, хв
+                    <input
+                      type='number'
+                      min='1'
+                      max='1440'
+                      step='1'
+                      value={task.estimatedDurationMinutes}
+                      onChange={(event) => updateGeneratedTask(index, 'estimatedDurationMinutes', event.target.value)}
+                      aria-label='Оцінена тривалість у хвилинах'
+                    />
+                  </label>
+                  <label>Важливість
+                    <select value={task.importance} onChange={(event) => updateGeneratedTask(index, 'importance', Number(event.target.value))} aria-label='Важливість задачі'>
+                      <option value='1'>1 — Низька</option>
+                      <option value='2'>2 — Нижче звичайної</option>
+                      <option value='3'>3 — Звичайна</option>
+                      <option value='4'>4 — Висока</option>
+                      <option value='5'>5 — Критична</option>
+                    </select>
+                  </label>
+                  <label>Бажаний початок
+                    <input type='time' value={task.preferredStartTime} onChange={(event) => updateGeneratedTask(index, 'preferredStartTime', event.target.value)} aria-label='Бажаний початок' />
+                  </label>
+                  <label>Бажане завершення
+                    <input type='time' value={task.preferredEndTime} onChange={(event) => updateGeneratedTask(index, 'preferredEndTime', event.target.value)} aria-label='Бажане завершення' />
                   </label>
                 </div>
               </div>
